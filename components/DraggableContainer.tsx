@@ -1,5 +1,6 @@
 
 import React, { useRef, useEffect } from 'react';
+import { useUi, getUi, getWindowPos, saveWindowPos, TOP_BAR_H, MODERN_TOP, MODERN_LEFT } from '../utils/uiLayout';
 
 interface DraggableContainerProps {
     children: React.ReactNode;
@@ -11,14 +12,59 @@ interface DraggableContainerProps {
     minWidth?: number;
     minHeight?: number;
     onResize?: (size: { width: number; height: number }) => void;
+    /** New layout: remembers where this window was put (and if it was folded) under this name. */
+    windowId?: string;
+    /** New layout: where the window sits the first time (left or right side, under the top bar). */
+    dock?: 'left' | 'right';
 }
 
 const DraggableContainer: React.FC<DraggableContainerProps> = ({ 
-    children, initialPos, initialSize = { width: 320, height: 480 }, size: controlledSize, className = '', resizable = false, minWidth = 100, minHeight = 100, onResize
+    children, initialPos, initialSize = { width: 320, height: 480 }, size: controlledSize, className = '', resizable = false, minWidth = 100, minHeight = 100, onResize, windowId, dock
 }) => {
+    const ui = useUi();
+    const modern = ui.layout === 'modern';
     const containerRef = useRef<HTMLDivElement>(null);
-    const pos = useRef(initialPos);
     const size = useRef(controlledSize || initialSize);
+    const dockPos = () => {
+        if (!dock) return initialPos;
+        const w = containerRef.current?.offsetWidth || size.current.width;
+        return dock === 'right' ? { x: Math.max(MODERN_LEFT, window.innerWidth - w - 12), y: MODERN_TOP } : { x: MODERN_LEFT, y: MODERN_TOP };
+    };
+    const clamp = (p: { x: number; y: number }) => {
+        const minY = getUi().layout === 'modern' ? TOP_BAR_H + 4 : 0;
+        return {
+            x: Math.max(-size.current.width + 60, Math.min(window.innerWidth - 60, p.x)),
+            y: Math.max(minY, Math.min(window.innerHeight - 40, p.y)),
+        };
+    };
+    const startPos = () => {
+        if (getUi().layout !== 'modern') return initialPos;
+        const saved = windowId ? getWindowPos(windowId) : undefined;
+        if (saved) return clamp(saved);
+        return clamp(dockPos());
+    };
+    const pos = useRef(startPos());
+    const collapsed = useRef(false);
+    const fullHeight = useRef<string>('');
+    const applyPos = () => {
+        if (containerRef.current) containerRef.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
+    };
+    const setCollapsed = (c: boolean) => {
+        const el = containerRef.current;
+        if (!el) return;
+        const handle = el.querySelector('.drag-handle') as HTMLElement | null;
+        if (c && handle) {
+            if (!collapsed.current) fullHeight.current = el.style.height;
+            const h = handle.getBoundingClientRect().bottom - el.getBoundingClientRect().top + 4;
+            el.style.height = `${Math.max(28, Math.round(h))}px`;
+            el.style.overflow = 'hidden';
+            collapsed.current = true;
+        } else if (!c && collapsed.current) {
+            el.style.height = fullHeight.current || `${size.current.height}px`;
+            el.style.overflow = '';
+            collapsed.current = false;
+        }
+    };
     const dragging = useRef(false);
     const resizing = useRef(false);
     const offset = useRef({ x: 0, y: 0 });
@@ -98,7 +144,7 @@ const DraggableContainer: React.FC<DraggableContainerProps> = ({
                 const maxX = window.innerWidth - minVisible;
                 const maxY = window.innerHeight - minVisible;
                 const minX = -size.current.width + minVisible;
-                const minY = 0; // Keep top bar visible
+                const minY = getUi().layout === 'modern' ? TOP_BAR_H + 4 : 0; // keep the window's top bar visible (and below the app's top bar)
                 
                 pos.current = { 
                     x: Math.max(minX, Math.min(maxX, newX)), 
@@ -111,6 +157,7 @@ const DraggableContainer: React.FC<DraggableContainerProps> = ({
                 if (requestRef.current) cancelAnimationFrame(requestRef.current);
                 window.removeEventListener('mousemove', handleMouseMove);
                 window.removeEventListener('mouseup', handleMouseUp);
+                if (windowId && getUi().layout === 'modern') saveWindowPos(windowId, pos.current);
             };
 
             requestRef.current = requestAnimationFrame(updatePosition);
@@ -123,14 +170,51 @@ const DraggableContainer: React.FC<DraggableContainerProps> = ({
 
     useEffect(() => {
         if (containerRef.current) {
-            containerRef.current.style.transform = `translate3d(${pos.current.x}px, ${pos.current.y}px, 0)`;
             containerRef.current.style.width = `${size.current.width}px`;
             containerRef.current.style.height = `${size.current.height}px`;
+            if (getUi().layout === 'modern' && !(windowId && getWindowPos(windowId)) && dock === 'right') pos.current = clamp(dockPos());
+            applyPos();
+            if (getUi().layout === 'modern' && windowId && getWindowPos(windowId)?.collapsed) setCollapsed(true);
         }
         return () => {
             if (requestRef.current) cancelAnimationFrame(requestRef.current);
         };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // New layout: "Reset windows" puts every window back in its place; keep windows on the screen.
+    useEffect(() => {
+        const onReset = () => {
+            if (getUi().layout !== 'modern') return;
+            setCollapsed(false);
+            pos.current = clamp(dockPos());
+            applyPos();
+        };
+        const onWinResize = () => { pos.current = clamp(pos.current); applyPos(); };
+        window.addEventListener('nectar-reset-windows', onReset);
+        window.addEventListener('resize', onWinResize);
+        return () => { window.removeEventListener('nectar-reset-windows', onReset); window.removeEventListener('resize', onWinResize); };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    // Switching layouts moves the window to that layout's place.
+    const firstLayout = useRef(true);
+    useEffect(() => {
+        if (firstLayout.current) { firstLayout.current = false; return; }
+        setCollapsed(false);
+        pos.current = modern ? startPos() : initialPos;
+        applyPos();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [modern]);
+
+    const handleDoubleClick = (e: React.MouseEvent) => {
+        if (!modern) return;
+        const target = e.target as HTMLElement;
+        if (!target.closest('.drag-handle') || target.closest('button, input, select, textarea')) return;
+        const c = !collapsed.current;
+        setCollapsed(c);
+        if (windowId) saveWindowPos(windowId, { ...pos.current, collapsed: c });
+    };
 
     return (
         <div 
@@ -147,6 +231,7 @@ const DraggableContainer: React.FC<DraggableContainerProps> = ({
                 flexDirection: 'column'
             }} 
             onMouseDown={handleMouseDown} 
+            onDoubleClick={handleDoubleClick}
             className={className}
         >
             {children}

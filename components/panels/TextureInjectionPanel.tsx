@@ -437,7 +437,7 @@ export const TextureInjectionPanel: React.FC<TextureInjectionPanelProps> = ({
 
     return (
         <div style={{ display: isOpen ? 'block' : 'none' }}>
-            <DraggableContainer 
+            <DraggableContainer windowId="inject" dock="left" 
                 initialPos={{ x: 100, y: 100 }} 
                 resizable={true}
                 size={panelSize}

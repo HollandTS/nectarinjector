@@ -124,7 +124,7 @@ export const HandBrushPanel: React.FC<HandBrushPanelProps> = ({
     const underOverlaysCount = overlays.filter(ov => ov.placement === 'back' && ov.isVisible && ov.src).length;
 
     return (
-        <DraggableContainer
+        <DraggableContainer windowId="handbrush" dock="right"
             initialPos={{ x: 20, y: 75 }}
             size={isMinimized ? { width: isWide ? 440 : 340, height: 46 } : { width: isWide ? 440 : 340, height: 640 }}
             resizable={!isMinimized}

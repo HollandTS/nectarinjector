@@ -233,7 +233,7 @@ export const SceneOrganizerPanel: React.FC<SceneOrganizerPanelProps> = ({
     };
 
     return (
-        <DraggableContainer
+        <DraggableContainer windowId="scene" dock="right"
             initialPos={{ x: Math.max(20, Math.round(window.innerWidth / 2 - 195)), y: 68 }}
             size={isMinimized ? { width: containerSize.width, height: 52 } : containerSize}
             onResize={(sz) => setContainerSize(sz)}

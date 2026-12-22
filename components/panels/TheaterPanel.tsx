@@ -141,7 +141,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const moduleSets = (id: TheaterModuleId): TheaterSet[] => (catalog ? setsForModule(catalog, id) : []);
 
     return (
-        <DraggableContainer
+        <DraggableContainer windowId="theater" dock="left"
             initialPos={{ x: 140, y: 90 }}
             resizable={true}
             size={panelSize}

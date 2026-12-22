@@ -20,6 +20,9 @@ import { saveProject, loadProject, ProjectData } from './src/services/projectSer
 import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
 import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule, loadCliffLines } from './utils/theaterLayout';
+import { TopBar, TryModernButton } from './components/TopBar';
+import { useUi } from './utils/uiLayout';
+const APP_VERSION = 'v0.0.36';
 import { type ShoreStyle, loadShoreStyle } from './utils/shoreStyle';
 import { paintTilesWorld } from './utils/paintWorld';
 import { buildTerrainDef, terrainPosition, PROCEDURAL_TERRAIN_PREFIX, worldUnit, canvasCentreIso } from './utils/terrain3D';
@@ -128,6 +131,13 @@ const App: React.FC = () => {
     // Transition Stamp States
     const [stamps, setStamps] = useState<TransitionStamp[]>([]);
     const [showTheater, setShowTheater] = useState(false);
+    // New layout (workspaces). The Theater workspace opens the Theater window.
+    const ui = useUi();
+    const [fileBarOpen, setFileBarOpen] = useState(() => { try { return localStorage.getItem('nectar.ui.fileBar') !== '0'; } catch { return true; } });
+    useEffect(() => { try { localStorage.setItem('nectar.ui.fileBar', fileBarOpen ? '1' : '0'); } catch { /* ignore */ } }, [fileBarOpen]);
+    useEffect(() => {
+        if (ui.layout === 'modern') setShowTheater(ui.workspace === 'theater');
+    }, [ui.layout, ui.workspace]);
     const [theaterMaterials, setTheaterMaterials] = useState<TheaterMaterials>({});
     const [paintStamp, setPaintStamp] = useState(0);
     const [paintNotice, setPaintNotice] = useState<string | null>(null);
@@ -2420,7 +2430,11 @@ const App: React.FC = () => {
                 />
             )}
             {error && <div className="fixed top-5 right-5 bg-red-500 text-white py-2 px-4 rounded-lg shadow-2xl z-50 animate-bounce font-bold tracking-tight max-w-sm">{error}</div>}
+            {ui.layout === 'modern'
+                ? <TopBar version={APP_VERSION} onUndo={handleUndo} onRedo={handleRedo} canUndo={history.length > 0} canRedo={redoHistory.length > 0} fileBarOpen={fileBarOpen} onToggleFileBar={() => setFileBarOpen(v => !v)} />
+                : <TryModernButton />}
             <ControlPanel
+                fileBarOpen={fileBarOpen}
                 onFilesChange={handleFilesChange} onClearCanvas={handleClearCanvas} onExecuteCommand={handleExecuteLayoutCommand} onApplyChanges={handleApplyChanges} onDownloadAll={handleDownloadAll}
                 transparencyColor={transparencyColor} setTransparencyColor={setTransparencyColor} tolerance={tolerance} setTolerance={setTolerance}
                 isEyedropperActive={eyedropperMode !== 'NONE'} setIsEyedropperActive={(v) => setEyedropperMode(v ? 'TRANSPARENCY' : 'NONE')} images={images} setImages={setImages}

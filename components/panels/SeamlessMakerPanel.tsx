@@ -241,7 +241,7 @@ export const SeamlessMakerPanel: React.FC<SeamlessMakerPanelProps> = ({
     };
 
     return (
-        <DraggableContainer
+        <DraggableContainer windowId="seamless" dock="right"
             initialPos={{ x: 460, y: 75 }}
             size={isMinimized ? { width: containerSize.width, height: 52 } : containerSize}
             onResize={(sz) => setContainerSize(sz)}

@@ -77,7 +77,7 @@ export const TileLibrary: React.FC<TileLibraryProps> = ({ onClose, onSelect }) =
     };
 
     return (
-        <DraggableContainer initialPos={{ x: 300, y: 80 }} className="w-[700px] bg-[#0d1117]/98 border border-slate-700/60 rounded-3xl shadow-[0_0_80px_rgba(0,0,0,0.8)] backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-300 flex flex-col max-h-[85vh] z-[2500]">
+        <DraggableContainer windowId="library" dock="left" initialPos={{ x: 300, y: 80 }} className="w-[700px] bg-[#0d1117]/98 border border-slate-700/60 rounded-3xl shadow-[0_0_80px_rgba(0,0,0,0.8)] backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-300 flex flex-col max-h-[85vh] z-[2500]">
             {/* Header */}
             <div className="p-6 border-b border-slate-800 flex justify-between items-center drag-handle cursor-move">
                 <div className="flex flex-col">

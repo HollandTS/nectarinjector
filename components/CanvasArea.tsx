@@ -21,6 +21,7 @@ import { DraggableImage } from './canvas/DraggableImage';
 import { SmartOverlay } from './canvas/SmartOverlay';
 import { TiledOverlay } from './canvas/TiledOverlay';
 import { MainToolbar, ActiveControlType } from './panels/MainToolbar';
+import { useUi } from '../utils/uiLayout';
 import { LayerStack } from './panels/LayerStack';
 import { IsotilesPanel } from './panels/IsotilesPanel';
 import { SceneOrganizerPanel } from './panels/SceneOrganizerPanel';
@@ -292,6 +293,21 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
     const [toolbarWarning, setToolbarWarning] = useState<string | null>(null);
 
     const [isHandBrushOpen, setIsHandBrushOpen] = useState(false);
+
+    // New layout: each workspace shows its own window and hides the others' main windows.
+    const ui = useUi();
+    useEffect(() => {
+        if (ui.layout !== 'modern') return;
+        const ws = ui.workspace;
+        setShowIsotilesWindow(ws === 'tiles');
+        setShowLayers(ws === 'layers');
+        setShowTextureInjection(ws === 'inject');
+        setIsThreeDMode(ws === '3d');
+        if (ws !== 'tiles') setShowSeamlessMaker(false);
+        if (ws !== 'tiles' && ws !== 'layers') setIsHandBrushOpen(false);
+        setActiveControlType(ws === '3d' ? '3d' : ws === 'layers' ? 'layers' : 'tiles');
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ui.layout, ui.workspace]);
     const [handBrushSettings, setHandBrushSettings] = useState<HandBrushSettings>({
         brushSrc: PRESET_BRUSHES[0]?.path || '',
         brushName: PRESET_BRUSHES[0]?.name || 'Circle Soft',

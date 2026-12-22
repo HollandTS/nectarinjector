@@ -649,7 +649,7 @@ export const LayerStack: React.FC<LayerStackProps> = ({ theaterMaterials, onAssi
         <>
             <input type="file" ref={fileInputRef} onChange={onFileChange} className="hidden" accept="image/*" multiple />
             <input type="file" ref={layerLoadInputRef} onChange={handleLoadLayerFile} className="hidden" accept=".nectarlayer" />
-            <DraggableContainer 
+            <DraggableContainer windowId="layers" dock="right" 
                 initialPos={{ x: window.innerWidth - 340, y: 20 }} 
                 size={isMinimized ? { width: containerSize?.width || (isWide ? 460 : 320), height: 46 } : containerSize}
                 onResize={(sz) => setContainerSize(sz)}

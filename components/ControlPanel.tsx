@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { useUi, TOP_BAR_H } from '../utils/uiLayout';
 import type { CanvasImage, RgbaColor, GridType, OverlayLayer, ProjectOverlay } from '../types';
 import { UploadIcon, EyedropperIcon, DownloadIcon, TrashIcon } from './icons';
 import { 
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 
 interface ControlPanelProps {
+    fileBarOpen?: boolean;
     onFilesChange: (files: FileList) => void;
     onClearCanvas: () => void;
     onExecuteCommand: (prompt: string) => void;
@@ -56,6 +58,7 @@ interface ControlPanelProps {
 }
 
 const ControlPanel: React.FC<ControlPanelProps> = (props) => {
+    const modern = useUi().layout === 'modern';
     const [isDragOverImages, setIsDragOverImages] = useState(false);
     const [showToleranceSlider, setShowToleranceSlider] = useState(false);
     const [showExportSettings, setShowExportSettings] = useState(false);
@@ -83,6 +86,7 @@ const ControlPanel: React.FC<ControlPanelProps> = (props) => {
 
     return (
         <>
+            {!modern && (<>
             {/* FLOATING HEADER (Top Left) */}
             <div className="fixed top-4 left-4 z-[490] flex items-center space-x-2 bg-[#161b22]/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-705/60 shadow-xl">
                 <img 
@@ -121,8 +125,9 @@ const ControlPanel: React.FC<ControlPanelProps> = (props) => {
                 </div>
             </div>
 
-            {/* MAIN PORTABLE VERTICAL BAR (Left Center Floating) */}
-            <aside className="fixed left-4 top-20 z-[490] bg-[#161b22]/95 backdrop-blur-lg border border-slate-700/60 p-2 rounded-2xl shadow-2xl flex flex-col items-center space-y-3.5 text-slate-300 w-16">
+            </>)}
+            {/* MAIN PORTABLE VERTICAL BAR (Left Center Floating; docked under the top bar in the new layout) */}
+            <aside style={modern ? { top: TOP_BAR_H + 4, left: 8, display: props.fileBarOpen === false ? 'none' : undefined } : undefined} className={`fixed ${modern ? '' : 'left-4 top-20'} z-[490] bg-[#161b22]/95 backdrop-blur-lg border border-slate-700/60 p-2 rounded-2xl shadow-2xl flex flex-col items-center space-y-3.5 text-slate-300 w-16`}>
                 
                 {/* 1. PROJECT FILES & WIPE (Import files and .pal) */}
                 <div className="flex flex-col items-center space-y-2">

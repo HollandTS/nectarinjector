@@ -5,7 +5,8 @@ import { LatsMenu } from './LatsMenu';
 
 const SHOW_LATS_MENU = false;
 import { LatOption } from '../../services/latsService';
-import { LucideBrush, LucideGrid, LucideLock, LucideUnlock, LucideArrowUpDown, LucideSparkles } from 'lucide-react';
+import { LucideBrush, LucideGrid, LucideLock, LucideUnlock, LucideArrowUpDown, LucideSparkles, LucideLayers, LucideImagePlus, LucideZap, LucideBox, LucideEye, LucideEyeOff, LucideMagnet, LucideLayoutGrid, LucidePalette, LucideMove, LucideSyringe, LucideAppWindow, LucideScanLine } from 'lucide-react';
+import { useUi, TOP_BAR_H, MODERN_LEFT } from '../../utils/uiLayout';
 
 export type ActiveControlType = '3d' | 'layers' | 'tiles';
 
@@ -101,6 +102,80 @@ export const MainToolbar: React.FC<MainToolbarProps> = ({
             setIsThreeDMode(false);
         }
     };
+
+    const ui = useUi();
+    if (ui.layout === 'modern') {
+        const ws = ui.workspace;
+        const Btn: React.FC<{ onClick: () => void; title: string; label: string; icon: React.ReactNode; active?: boolean; tone?: string; disabled?: boolean }> = ({ onClick, title, label, icon, active, tone = 'cyan', disabled }) => (
+            <button
+                onClick={onClick} title={title} disabled={disabled}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors disabled:opacity-40 ${active ? `bg-${tone}-500/25 text-${tone}-200 border-${tone}-500/50` : 'bg-white/[0.03] text-slate-300 border-white/5 hover:bg-white/10 hover:text-white'}`}
+            >
+                {icon}<span>{label}</span>
+            </button>
+        );
+        const Sep = () => <div className="w-px h-6 bg-slate-700/60 mx-1" />;
+        const ic = 'w-4 h-4';
+        const moveWhat = ws === '3d' ? '3D objects' : ws === 'layers' ? 'layers' : 'tiles';
+        return (
+            <div className="fixed z-[500] flex items-center gap-1.5 px-2 py-1.5 bg-[#161b22]/97 border border-slate-700/60 rounded-xl shadow-xl overflow-x-auto"
+                style={{ top: TOP_BAR_H + 4, left: MODERN_LEFT, right: 12, maxWidth: 'calc(100vw - 96px)' }}>
+                {ws === 'tiles' && (<>
+                    <Btn onClick={() => setShowIsotilesWindow(!showIsotilesWindow)} title="Show or hide the Isotiles window" label="Isotiles window" icon={<LucideAppWindow className={ic} />} active={showIsotilesWindow} tone="amber" />
+                    <Sep />
+                    <div className="flex items-center gap-0.5" title="Move the selected tiles one step (or use the arrow keys)">
+                        <LucideMove className="w-4 h-4 text-slate-500 mr-1" />
+                        {([[0, -1, 'M5 15l7-7 7 7'], [0, 1, 'M19 9l-7 7-7-7'], [-1, 0, 'M15 19l-7-7 7-7'], [1, 0, 'M9 5l7 7-7 7']] as const).map(([dx, dy, d]) => (
+                            <button key={d} onClick={() => handleNudge(dx, dy)} className="p-1 rounded hover:bg-white/10 text-slate-300"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d={d} strokeWidth="3" /></svg></button>
+                        ))}
+                    </div>
+                    <Btn onClick={onPackIsometric} title="Pack the tiles together on the grid" label="Iso pack" icon={<LucideLayoutGrid className={ic} />} />
+                    <Btn onClick={onColorPack} title="Pack the tiles by colour" label="Colour pack" icon={<LucidePalette className={ic} />} />
+                    {setShowSeamlessMaker && <Btn onClick={() => setShowSeamlessMaker(!showSeamlessMaker)} title="Make the selected isotiles seamless" label="Seamless" icon={<LucideSparkles className={ic} />} active={showSeamlessMaker} tone="emerald" />}
+                    {onToggleHandBrush && <Btn onClick={onToggleHandBrush} title="Paint on tiles by hand" label="Hand brush" icon={<LucideBrush className={ic} />} active={isHandBrushOpen} tone="amber" />}
+                    <Btn onClick={onOpenDepthToImage} title="Make an overlay from the selected tiles' depth (select tiles first)" label={`Depth to image${selectedImageCount > 0 ? ` (${selectedImageCount})` : ''}`} icon={<LucideScanLine className={ic} />} disabled={selectedImageCount === 0} />
+                </>)}
+                {ws === 'layers' && (<>
+                    <Btn onClick={() => setShowLayers(!showLayers)} title="Show or hide the Layers window" label="Layers window" icon={<LucideLayers className={ic} />} active={showLayers} />
+                    <Sep />
+                    <input type="file" ref={texInputRef} onChange={e => e.currentTarget.files?.[0] && handleTexFile(e.currentTarget.files[0])} className="hidden" accept="image/*" />
+                    <Btn onClick={() => texInputRef.current?.click()} title="Add a picture as a repeating texture layer" label="Add tiling layer" icon={<LucideImagePlus className={ic} />} />
+                    <input type="file" ref={overlayInputRef} onChange={e => e.currentTarget.files?.[0] && handleOverlayFile(e.currentTarget.files[0])} className="hidden" accept="image/*" />
+                    <Btn onClick={() => overlayInputRef.current?.click()} title="Add a picture as one overlay layer" label="Add overlay" icon={<LucideImagePlus className={ic} />} />
+                    <div className="relative">
+                        <Btn onClick={() => setIsAiGenOpen(!isAiGenOpen)} title="Make a texture with AI (needs your own key)" label="AI texture" icon={<LucideZap className={ic} />} active={isAiGenOpen} />
+                        {isAiGenOpen && (
+                            <div className="fixed mt-2 bg-[#161b22] border border-slate-700 p-3 rounded-2xl shadow-2xl w-64 flex flex-col space-y-2 z-[600]">
+                                <textarea value={texPrompt} onChange={(e) => setTexPrompt(e.target.value)} placeholder="Describe the texture..." className="w-full bg-black/40 border border-slate-700 rounded-lg px-2 py-1.5 text-[10px] text-white focus:outline-none" rows={2} />
+                                <div className="flex items-center space-x-2">
+                                    <button onClick={() => { onGenerateTexture(isFourInOne ? `A 2x2 grid containing 4 different variations of ${texPrompt}` : texPrompt, isFourInOne); setIsAiGenOpen(false); }} className="flex-grow bg-cyan-600 hover:bg-cyan-500 py-1.5 rounded-lg text-white font-bold text-[10px]">Generate</button>
+                                    <label className="flex items-center space-x-1 cursor-pointer"><input type="checkbox" checked={isFourInOne} onChange={e => setIsFourInOne(e.target.checked)} className="w-3 h-3" /><span className="text-[9px] text-slate-400">2x2</span></label>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                    <Btn onClick={() => { if (previewMaskId === activeOverlayId) setPreviewMaskId(null); else if (activeOverlayId) setPreviewMaskId(activeOverlayId); }} title="Preview the selected layer's mask" label="Preview mask" icon={<LucideEye className={ic} />} active={!!previewMaskId && previewMaskId === activeOverlayId} disabled={!activeOverlayId} />
+                    {onToggleHandBrush && <Btn onClick={onToggleHandBrush} title="Paint by hand" label="Hand brush" icon={<LucideBrush className={ic} />} active={isHandBrushOpen} tone="amber" />}
+                </>)}
+                {ws === 'theater' && (<>
+                    {onToggleTheater && <Btn onClick={onToggleTheater} title="Show or hide the Theater window" label="Theater window" icon={<LucideAppWindow className={ic} />} active={showTheater} tone="sky" />}
+                    <span className="text-[10px] text-slate-500 px-2 whitespace-nowrap">1 Place modules · 2 Pick materials · 3 Paint · 4 Check the map preview · 5 Export</span>
+                </>)}
+                {ws === '3d' && (<>
+                    <Btn onClick={() => setShowThreeDObjects(!showThreeDObjects)} title="Show or hide 3D objects on the canvas" label={showThreeDObjects ? '3D objects shown' : '3D objects hidden'} icon={showThreeDObjects ? <LucideEye className={ic} /> : <LucideEyeOff className={ic} />} active={showThreeDObjects} tone="purple" />
+                </>)}
+                {ws === 'inject' && (<>
+                    <Btn onClick={() => setShowTextureInjection(!showTextureInjection)} title="Show or hide the Texture injection window" label="Injection window" icon={<LucideSyringe className={ic} />} active={showTextureInjection} tone="emerald" />
+                    <Btn onClick={() => { if (previewMaskId === activeOverlayId) setPreviewMaskId(null); else if (activeOverlayId) setPreviewMaskId(activeOverlayId); }} title="Preview the injection on the tiles" label="Preview" icon={<LucideEye className={ic} />} active={!!previewMaskId && previewMaskId === activeOverlayId} disabled={!activeOverlayId} />
+                </>)}
+                <div className="flex-1" />
+                {setShowSceneOrganizer && <Btn onClick={() => setShowSceneOrganizer(!showSceneOrganizer)} title="What is drawn on top: tiles, 3D objects and layers" label="Order" icon={<LucideArrowUpDown className={ic} />} active={showSceneOrganizer} tone="teal" />}
+                {ws !== '3d' && <Btn onClick={() => setShowThreeDObjects(!showThreeDObjects)} title={showThreeDObjects ? 'Hide 3D objects' : 'Show 3D objects'} label="3D" icon={showThreeDObjects ? <LucideBox className={ic} /> : <LucideEyeOff className={ic} />} active={showThreeDObjects} tone="purple" />}
+                <Btn onClick={() => setIsSnapEnabled(!isSnapEnabled)} title={isSnapEnabled ? 'Snap to the grid is on' : 'Snap to the grid is off'} label={isSnapEnabled ? 'Snap on' : 'Snap off'} icon={<LucideMagnet className={ic} />} active={isSnapEnabled} tone="orange" />
+                <Btn onClick={() => setIsControlIsolated(!isControlIsolated)} title={`When on, mouse drags move only ${moveWhat}`} label={`Move only ${moveWhat}`} icon={isControlIsolated ? <LucideLock className={ic} /> : <LucideUnlock className={ic} />} active={isControlIsolated} tone="rose" />
+            </div>
+        );
+    }
 
     return (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 bg-[#161b22]/95 backdrop-blur-lg border border-slate-700/60 p-2 px-4 rounded-full shadow-2xl flex items-center space-x-3 z-[500] transition-all">

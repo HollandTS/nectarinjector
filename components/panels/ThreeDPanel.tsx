@@ -167,7 +167,7 @@ export const ThreeDPanel: React.FC<ThreeDPanelProps> = ({
     };
 
     return (
-        <DraggableContainer
+        <DraggableContainer windowId="3d" dock="right"
             initialPos={{ x: Math.max(20, window.innerWidth - 410), y: 65 }}
             size={isMinimized ? { width: containerSize.width, height: 52 } : containerSize}
             onResize={(sz) => setContainerSize(sz)}

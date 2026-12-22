@@ -121,7 +121,7 @@ export const IsotilesPanel: React.FC<IsotilesPanelProps> = ({
 
     return (
         <>
-        <DraggableContainer
+        <DraggableContainer windowId="tiles" dock="left"
             initialPos={{ x: 90, y: 75 }}
             size={isMinimized ? { width: containerSize.width, height: 52 } : containerSize}
             onResize={(sz) => setContainerSize(sz)}
