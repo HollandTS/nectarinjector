@@ -1,7 +1,7 @@
 import React from 'react';
 import DraggableContainer from '../DraggableContainer';
 import { X, ChevronDown, ChevronRight, Layers, Palette, Map as MapIcon } from 'lucide-react';
-import type { ProjectOverlay, CanvasImage } from '../../types';
+import type { ProjectOverlay, CanvasImage, ThreeDObject } from '../../types';
 import { PREVIEW_PAIRS, renderMapPreview } from '../../utils/mapPreview';
 import type { PaletteColor } from '../../utils/westwoodPaletteParser';
 import { loadDefaultPalette } from '../../utils/westwoodPaletteParser';
@@ -25,6 +25,7 @@ interface TheaterPanelProps {
     paintTileCount?: number;
     selectedPaintCount?: number;
     images?: CanvasImage[];
+    threeDObjects?: ThreeDObject[];
     isPlacing?: boolean;
     onBuild3DCliffs?: (opts?: { wallRun?: number; roughness?: number }) => void;
     has3DCliffs?: boolean;
@@ -63,7 +64,7 @@ const StockThumb: React.FC<{ file: string; palette: PaletteColor[] | null }> = (
 };
 
 export const TheaterPanel: React.FC<TheaterPanelProps> = ({
-    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0, selectedPaintCount = 0, images = [], isPlacing = false, onSetModuleHidden, onRemoveModule, onBuild3DCliffs, has3DCliffs = false,
+    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, threeDObjects = [], paintTileCount = 0, selectedPaintCount = 0, images = [], isPlacing = false, onSetModuleHidden, onRemoveModule, onBuild3DCliffs, has3DCliffs = false,
 }) => {
     const [catalog, setCatalog] = React.useState<TheaterCatalog | null>(null);
     const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -114,7 +115,9 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
         loadDefaultPalette().then(setThumbPalette).catch(() => setThumbPalette(null));
     }, [palette]);
 
-    const assignedCount = MATERIAL_SLOTS.filter(sl => materials[sl.id] && overlays.some(o => o.id === materials[sl.id])).length;
+    const isLiveMaterial = (v: string | null | undefined) => !!v && (v.startsWith('3d:') ? threeDObjects.some(o => o.id === v.slice(3)) : overlays.some(o => o.id === v));
+    const assignedCount = MATERIAL_SLOTS.filter(sl => isLiveMaterial(materials[sl.id])).length;
+    const planeOptions = threeDObjects.filter(o => o.glbUrl.startsWith('procedural://plane'));
     const layerOptions = overlays.filter(o => !o.id.startsWith('3d-obj:') && !o.id.startsWith('all-layers:') && !o.id.startsWith('scene-group'));
 
     const place = async (variants: TheaterVariant[], label: string, moduleId?: string) => {
@@ -445,11 +448,22 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                         className="bg-black/40 border border-white/10 rounded px-1 py-1 text-[10px] text-white max-w-[150px]"
                                     >
                                         <option value="">(no layer)</option>
-                                        {layerOptions.map(o => <option key={o.id} value={o.id}>{o.name || o.id}</option>)}
+                                        <optgroup label="Layers (flat)">
+                                            {layerOptions.map(o => <option key={o.id} value={o.id}>{o.name || o.id}</option>)}
+                                        </optgroup>
+                                        {planeOptions.length > 0 && (
+                                            <optgroup label="3D planes (lit, with height)">
+                                                {planeOptions.map(o => <option key={o.id} value={`3d:${o.id}`}>3D: {o.name || o.id}</option>)}
+                                            </optgroup>
+                                        )}
                                     </select>
                                 </div>
                             );
                         })}
+                        <p className="text-[10px] text-sky-200/80 leading-snug">
+                            Tip for realistic ground: turn a layer into a 3D plane, give it height and mesh detail, then pick it here (it shows as "3D: ...").
+                            Paint repeats the lit 3D plane over every tile, cell by cell, so make the texture seamless first. The 3D view must be on.
+                        </p>
                         {layerOptions.length === 0 && <p className="text-[10px] text-amber-300">Add a layer (texture) in the Layers panel first, then pick it here.</p>}
                     </>
                 )}

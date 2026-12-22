@@ -19,6 +19,8 @@ export interface PaintWorldOptions {
     roughness: number;  // 0..100, how wobbly the edges are
     shading?: Partial<Record<MaterialSlotId, number>>; // 0..1: keep the stock light and shadow on that material (cliff faces)
     threeD?: Partial<Record<MaterialSlotId, string>>; // slot -> 3D target id: that material is taken from the 3D view (3D cliffs)
+    /** slot -> a 3D plane (lit, with height): its render is repeated over every tile, cell by cell. */
+    threeDTiles?: Partial<Record<MaterialSlotId, { targetId: string; i0: number; j0: number; rx: number; ry: number }>>;
     onProgress?: (text: string) => void;
 }
 
@@ -221,6 +223,42 @@ export async function paintTilesWorld(
             if (crop) {
                 const data = crop.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, crop.width, crop.height).data;
                 classes.push({ slots: [k], surface: { data, ox: Math.round(bx0), oy: Math.round(by0), w: crop.width, h: crop.height }, seed: k * 7919 + 13, shade: 0, meanLum: 128 });
+                continue;
+            }
+        }
+        const tile3d = opts.threeDTiles?.[slotIds[k]];
+        if (tile3d) {
+            opts.onProgress?.(`Rendering the 3D ${slotIds[k]} material...`);
+            const cw = cfg.width, ch = cfg.height;
+            // screen box of the plane (with room for its height)
+            const corners = [[tile3d.i0, tile3d.j0], [tile3d.i0 + tile3d.rx, tile3d.j0], [tile3d.i0, tile3d.j0 + tile3d.ry], [tile3d.i0 + tile3d.rx, tile3d.j0 + tile3d.ry]]
+                .map(([i, j]) => ({ x: (i - j) * cw / 2, y: (i + j) * ch / 2 }));
+            const cx0 = Math.floor(Math.min(...corners.map(c => c.x))), cx1 = Math.ceil(Math.max(...corners.map(c => c.x)));
+            const cy0 = Math.floor(Math.min(...corners.map(c => c.y))) - ch * 4, cy1 = Math.ceil(Math.max(...corners.map(c => c.y))) + ch;
+            const crop = await renderThreeDObjectCrop(tile3d.targetId, cx0, cy0, cx1 - cx0, cy1 - cy0);
+            if (crop) {
+                const cd = crop.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, crop.width, crop.height).data;
+                // Build a world-box surface by repeating the plane's render cell by cell (iso wrap).
+                const data = new Uint8ClampedArray(N * 4);
+                const w2 = cw / 2, h2 = ch / 2;
+                const m = 0.02;
+                for (let y = 0; y < H; y++) {
+                    for (let x = 0; x < W; x++) {
+                        const p = y * W + x;
+                        if (labels[p] !== k) continue;
+                        const X = x + bx0, Y = y + by0;
+                        const ic = (Y / h2 + X / w2) / 2, jc = (Y / h2 - X / w2) / 2;
+                        let fi = (ic - tile3d.i0) % tile3d.rx; if (fi < 0) fi += tile3d.rx;
+                        let fj = (jc - tile3d.j0) % tile3d.ry; if (fj < 0) fj += tile3d.ry;
+                        fi = Math.min(tile3d.rx - m, Math.max(m, fi)); fj = Math.min(tile3d.ry - m, Math.max(m, fj));
+                        const ii = tile3d.i0 + fi, jj = tile3d.j0 + fj;
+                        const sx = Math.round((ii - jj) * w2 - cx0), sy = Math.round((ii + jj) * h2 - cy0);
+                        if (sx < 0 || sy < 0 || sx >= crop.width || sy >= crop.height) continue;
+                        const q = (sy * crop.width + sx) * 4;
+                        data[p * 4] = cd[q]; data[p * 4 + 1] = cd[q + 1]; data[p * 4 + 2] = cd[q + 2]; data[p * 4 + 3] = cd[q + 3];
+                    }
+                }
+                classes.push({ slots: [k], surface: { data, ox: bx0, oy: by0, w: W, h: H }, seed: k * 7919 + 13, shade: 0, meanLum: 128 });
                 continue;
             }
         }

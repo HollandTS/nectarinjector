@@ -21,7 +21,7 @@ import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from 
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
 import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule } from './utils/theaterLayout';
 import { paintTilesWorld } from './utils/paintWorld';
-import { buildTerrainDef, terrainPosition, PROCEDURAL_TERRAIN_PREFIX } from './utils/terrain3D';
+import { buildTerrainDef, terrainPosition, PROCEDURAL_TERRAIN_PREFIX, worldUnit, canvasCentreIso } from './utils/terrain3D';
 import { DEFAULT_CLIFF_SHAPING_SETTINGS } from './utils/threeDCliffPresets';
 import { loadStockTilesAsImages } from './utils/stockTiles';
 import type { TheaterVariant, MaterialSlotId } from './utils/theaterCatalog';
@@ -1710,8 +1710,8 @@ const App: React.FC = () => {
 
     /** Paint by numbers: puts every material's layer into its part of the Theater tiles (world-space soft edges). */
     const handlePaintByNumbers = useCallback(async (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean }) => {
-        const slots = MATERIAL_SLOTS.map(sl => sl.id)
-            .filter(id => theaterMaterials[id] && overlays.some(o => o.id === theaterMaterials[id] && o.src));
+        const isLive = (v: string | null | undefined) => !!v && (v.startsWith('3d:') ? threeDObjects.some(o => o.id === v.slice(3)) : overlays.some(o => o.id === v && o.src));
+        const slots = MATERIAL_SLOTS.map(sl => sl.id).filter(id => isLive(theaterMaterials[id]));
         if (slots.length === 0) {
             setError('Pick a layer for a material first (Theater > Materials).');
             return;
@@ -1734,6 +1734,25 @@ const App: React.FC = () => {
                 softness: opts?.softness ?? 2,
                 roughness: opts?.roughness ?? 60,
                 shading: { rockwall: (opts?.cliffShading ?? 70) / 100, water: (opts?.cliffShading ?? 70) / 200 },
+                threeDTiles: (() => {
+                    const out: Record<string, { targetId: string; i0: number; j0: number; rx: number; ry: number }> = {};
+                    const cfgNow = GRID_CONFIGS[activeGridNow] || { width: 48, height: 24 };
+                    const unit = worldUnit(cfgNow.height);
+                    const c = canvasCentreIso(cfgNow.width, cfgNow.height);
+                    for (const [slot, val] of Object.entries(theaterMaterials)) {
+                        if (typeof val !== 'string' || !val.startsWith('3d:')) continue;
+                        const obj = threeDObjects.find(o => o.id === val.slice(3));
+                        if (!obj) continue;
+                        const sx = Math.max(1, Math.round(obj.scale.x)), sz = Math.max(1, Math.round(obj.scale.z));
+                        out[slot] = {
+                            targetId: makeThreeDTargetId(obj.id),
+                            i0: obj.position.x / unit - sx / 2 + c.i,
+                            j0: obj.position.z / unit - sz / 2 + c.j,
+                            rx: sx, ry: sz,
+                        };
+                    }
+                    return Object.keys(out).length ? out as any : undefined;
+                })(),
                 threeD: (() => {
                     const terrain = threeDObjects.find(o => o.terrainDef);
                     return opts?.use3DCliffs && terrain ? { rockwall: makeThreeDTargetId(terrain.id) } : undefined;
@@ -2301,6 +2320,7 @@ const App: React.FC = () => {
                 paintTileCount={images.filter(i => !i.hidden && i.paintSlots && i.paintSlots.length > 0).length}
                 selectedPaintCount={images.filter(i => !i.hidden && i.paintSlots && i.paintSlots.length > 0 && selectedImageIds.has(i.id)).length}
                 images={images}
+                threeDObjects={threeDObjects}
                 onChangeMaterials={setTheaterMaterials}
                 onPlaceFiles={async (variants: TheaterVariant[], label: string, moduleId?: string) => {
                     if (gridType !== 'ts_full') handleSetGridType('ts_full');
