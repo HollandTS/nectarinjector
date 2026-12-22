@@ -47,6 +47,18 @@ export const TilingSection: React.FC<TilingSectionProps> = ({
                             className="bg-black/60 border border-slate-700/80 rounded-lg px-2 py-1 text-xs text-cyan-300 font-mono w-full focus:outline-none focus:border-cyan-500 font-bold" 
                         />
                     </div>
+                    <div className="col-span-2">
+                        <FilterSlider
+                            label="Rotation (Degrees)"
+                            min={0}
+                            max={360}
+                            step={1}
+                            value={f.rotation ?? 0}
+                            defaultValue={0}
+                            onStartChange={() => onUpdateOverlay(ov.id, {}, true)}
+                            onChange={v => updateFilter(ov.id, 'rotation', v)}
+                        />
+                    </div>
                 </div>
             )}
 

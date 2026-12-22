@@ -1,3 +1,5 @@
+import { MATERIAL_SLOTS } from '../../../utils/theaterCatalog';
+import { SLOT_KEY_COLORS, rgbCss } from '../../../utils/paintByNumbers';
 import React from 'react';
 import { LucideChevronDown, LucideChevronRight, LucideCamera, LucidePalette, LucideLink2, LucideUnlink, LucideBox } from 'lucide-react';
 import type { ProjectOverlay, OverlayFilters, CanvasImage } from '../../../types';
@@ -5,12 +7,14 @@ import { TilingSection } from './TilingSection';
 import { AdditionalTexturesControls } from './AdditionalTexturesControls';
 import { TiledBrushesSection } from './TiledBrushesSection';
 import { ColorFiltersSection } from './ColorFiltersSection';
-import { TransformSection } from './TransformSection';
+import { LayerSeamlessSection } from './LayerSeamlessSection';
 import { AdvancedJitterSection } from './AdvancedJitterSection';
 import { ColorSwapSection } from './ColorSwapSection';
 
 interface LayerCardProps {
     ov: ProjectOverlay;
+    theaterMaterials?: Record<string, string | null | undefined>;
+    onAssignTheaterMaterial?: (slot: string, layerId: string | null) => void;
     idx: number;
     isSettingsOpen: boolean;
     isSelectedForMerge: boolean;
@@ -63,7 +67,7 @@ interface LayerCardProps {
     images: CanvasImage[];
 }
 
-export const LayerCard: React.FC<LayerCardProps> = ({
+export const LayerCard: React.FC<LayerCardProps> = ({ theaterMaterials, onAssignTheaterMaterial,
     ov,
     idx,
     isSettingsOpen,
@@ -425,6 +429,29 @@ export const LayerCard: React.FC<LayerCardProps> = ({
                 </div>
             </div>
 
+            {/* Theater material: which slots use this layer, and a quick way to give it one */}
+            {onAssignTheaterMaterial && (ov.type === 'tiled' || ov.type === 'smart') && (() => {
+                const mine = MATERIAL_SLOTS.filter(sl => theaterMaterials?.[sl.id] === ov.id);
+                return (
+                    <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-1.5 mt-1.5 text-[9px]">
+                        <span className="text-slate-500 uppercase font-black">Theater</span>
+                        {mine.map(sl => (
+                            <button key={sl.id} type="button" onClick={() => onAssignTheaterMaterial(sl.id, null)}
+                                className="px-1.5 py-0.5 rounded-full border border-white/10 text-white/80 flex items-center gap-1 hover:border-red-400"
+                                title={`This layer is the ${sl.label} material. Click to take it off.`}>
+                                <span className="w-2 h-2 rounded-sm" style={{ background: rgbCss(SLOT_KEY_COLORS[sl.id]) }} />{sl.label} ×
+                            </button>
+                        ))}
+                        <select value="" onChange={e => { if (e.target.value) onAssignTheaterMaterial(e.target.value, ov.id); }}
+                            className="bg-black/40 border border-slate-700 rounded px-1 py-0.5 text-[9px] text-slate-300 max-w-[120px]"
+                            title="Use this layer as a Theater material (Paint puts it into that part of every Theater tile)">
+                            <option value="">{mine.length ? '+ another material' : 'Use as material...'}</option>
+                            {MATERIAL_SLOTS.filter(sl => !mine.some(m2 => m2.id === sl.id)).map(sl => <option key={sl.id} value={sl.id}>{sl.label}</option>)}
+                        </select>
+                    </div>
+                );
+            })()}
+
             {/* Expanded Layer Settings */}
             {isSettingsOpen && (
                 <div 
@@ -507,10 +534,9 @@ export const LayerCard: React.FC<LayerCardProps> = ({
                             filterUndoHistory={filterUndoHistory}
                         />
 
-                        {/* 3. Transform Section */}
-                        <TransformSection 
+                        {/* 3. Seamless maker (was Transform: tile style and flip X/Y removed, rotation is in Tiling) */}
+                        <LayerSeamlessSection
                             ov={ov}
-                            updateFilter={updateFilter}
                             onUpdateOverlay={onUpdateOverlay}
                         />
 

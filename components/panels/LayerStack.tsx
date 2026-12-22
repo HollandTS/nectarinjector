@@ -22,6 +22,8 @@ import { LayerCard } from './layerSettings/LayerCard';
 
 interface LayerStackProps {
     overlays: ProjectOverlay[];
+    theaterMaterials?: Record<string, string | null | undefined>;
+    onAssignTheaterMaterial?: (slot: string, layerId: string | null) => void;
     openSettingsId: string | null;
     setOpenSettingsId: (id: string | null) => void;
     onUpdateOverlay: (id: string, updates: Partial<ProjectOverlay>, shouldPushHistory?: boolean) => void;
@@ -58,9 +60,10 @@ interface LayerStackProps {
     templateName?: string;
 }
 
-export const LayerStack: React.FC<LayerStackProps> = ({
+export const LayerStack: React.FC<LayerStackProps> = ({ theaterMaterials, onAssignTheaterMaterial,
     overlays, openSettingsId, setOpenSettingsId, onUpdateOverlay, onRemoveOverlay, onReorderOverlays, onApplyMaskToImages, selectedImageIds, images = [], onUndo, canUndo, setActiveInjectionEyedropperId, activeInjectionEyedropperId, activeInjectionTarget, setActiveInjectionTarget, activeLassoId, setActiveLassoId, setPreviewMaskId, previewMaskId, setShowDrawModal, onCommitColorSwap, onSlice4InOne, onCloneLayer, onReplaceLayer, onDownloadLayer, onDownloadViewedLayer, onSnapOverlayToTile, gridType, isAiGenerating, onAiGenerateTexture, onAddAdditionalTexture, onReIdOverlays, onConvertLayerTo3DPlane, onLoadTexture, templateName
 }) => {
+    const [layerSearch, setLayerSearch] = React.useState('');
     const [isAllSettingsHidden, setIsAllSettingsHidden] = React.useState(false);
     const [isMinimized, setIsMinimized] = React.useState(false);
     const [isWide, setIsWide] = React.useState(false);
@@ -762,12 +765,24 @@ export const LayerStack: React.FC<LayerStackProps> = ({
                     </div>
                 </div>
 
+                {!isMinimized && overlays.length > 5 && (
+                    <div className="px-3 pt-2">
+                        <input
+                            type="text"
+                            value={layerSearch}
+                            onChange={e => setLayerSearch(e.target.value)}
+                            placeholder={`Find a layer (${overlays.length} layers)`}
+                            className="w-full bg-black/40 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-white outline-none focus:border-cyan-500"
+                        />
+                    </div>
+                )}
                 {!isMinimized && (
                     <div className={`overflow-y-auto scrollbar-hide ${isEmpty ? 'p-1' : 'p-3 space-y-3'}`}>
                         {isEmpty ? (
                             <div className="text-[6px] text-slate-700 text-center py-1 uppercase font-black tracking-widest opacity-30">Empty Stack</div>
                         ) : [...overlays].reverse().map((ov, revIdx) => {
                             const idx = overlays.length - 1 - revIdx;
+                            if (layerSearch.trim() && !(ov.name || '').toLowerCase().includes(layerSearch.trim().toLowerCase())) return null;
                             const isSettingsOpen = openSettingsId === ov.id && !isAllSettingsHidden;
                             const isSelectedForMerge = selectedLayerIds.has(ov.id);
 
@@ -775,6 +790,8 @@ export const LayerStack: React.FC<LayerStackProps> = ({
                                 <LayerCard 
                                     key={ov.id}
                                     ov={ov}
+                                    theaterMaterials={theaterMaterials}
+                                    onAssignTheaterMaterial={onAssignTheaterMaterial}
                                     idx={idx}
                                     isSettingsOpen={isSettingsOpen}
                                     isSelectedForMerge={isSelectedForMerge}

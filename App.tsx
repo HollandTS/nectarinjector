@@ -2481,6 +2481,8 @@ const App: React.FC = () => {
             <main className="flex-1 flex flex-col relative overflow-hidden bg-[#0a0c10]">
                 <CanvasArea
                     paintStamp={paintStamp}
+                    theaterMaterials={theaterMaterials as any}
+                    onAssignTheaterMaterial={(slot: string, layerId: string | null) => setTheaterMaterials(prev => ({ ...prev, [slot]: layerId }))}
                     templateName={templateName}
                     images={images} overlays={overlays} 
                     heldImages={heldImages}

@@ -139,6 +139,8 @@ interface CanvasAreaProps {
     onImagesChange?: (newImages: CanvasImage[], shouldPushHistory?: boolean) => void;
     paintStamp?: number; // changes after Theater Paint: injection previews switch off so the painted tiles show
     showTheater?: boolean;
+    theaterMaterials?: Record<string, string | null | undefined>;
+    onAssignTheaterMaterial?: (slot: string, layerId: string | null) => void;
     onToggleTheater?: () => void;
     onFilesChange?: (files: FileList) => void;
     onOpenLibrary?: () => void;
@@ -1912,6 +1914,8 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
             {showLayers && (
                 <LayerStack 
                     templateName={templateName}
+                    theaterMaterials={props.theaterMaterials}
+                    onAssignTheaterMaterial={props.onAssignTheaterMaterial}
                     overlays={overlays.filter(o => !isThreeDTargetId(o.id) && !isAllLayersTargetId(o.id) && !isSceneGroupId(o.id))} 
                     openSettingsId={openSettingsId} 
                     setOpenSettingsId={setOpenSettingsId} 
