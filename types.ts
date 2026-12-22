@@ -24,6 +24,7 @@ export interface CanvasImage {
   tmpCols?: number; // True TMP block column count (cblocks_x)
   tmpRows?: number; // True TMP block row count (cblocks_y)
   tmpCells?: { col: number; row: number; height: number; rampType: number }[]; // Active sub-tile cell footprints
+  lockHeight?: boolean; // Held tiles placed from a Theater Forge layout keep their height level when dropped
   heightLevel?: number; // Fake height level (in half-cell height steps, e.g. 12px TS / 15px RA2) for aligning with slopes/ramps
   isIsotile?: boolean;
   renderMode?: 'pixel' | 'smooth' | 'crisp';

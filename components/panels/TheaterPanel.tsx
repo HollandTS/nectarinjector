@@ -20,7 +20,7 @@ interface TheaterPanelProps {
     materials: TheaterMaterials;
     onChangeMaterials: (next: TheaterMaterials) => void;
     /** Loads the given vanilla files as held tiles (click the canvas to drop them). */
-    onPlaceFiles: (variants: TheaterVariant[], label: string) => Promise<void>;
+    onPlaceFiles: (variants: TheaterVariant[], label: string, moduleId?: string) => Promise<void>;
     onOpenLats?: () => void;
 }
 
@@ -59,7 +59,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const [tab, setTab] = React.useState<'modules' | 'materials'>('modules');
     const [openModule, setOpenModule] = React.useState<TheaterModuleId | null>('ground');
     const [openSet, setOpenSet] = React.useState<string | null>(null);
-    const [withCopies, setWithCopies] = React.useState(false);
+    const [withCopies, setWithCopies] = React.useState(true);
     const [busy, setBusy] = React.useState<string | null>(null);
     const [thumbPalette, setThumbPalette] = React.useState<PaletteColor[] | null>(palette);
     const [panelSize, setPanelSize] = React.useState({ width: 520, height: 640 });
@@ -76,10 +76,10 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
 
     const layerOptions = overlays.filter(o => !o.id.startsWith('3d-obj:') && !o.id.startsWith('all-layers:') && !o.id.startsWith('scene-group'));
 
-    const place = async (variants: TheaterVariant[], label: string) => {
+    const place = async (variants: TheaterVariant[], label: string, moduleId?: string) => {
         if (variants.length === 0) return;
         setBusy(label);
-        try { await onPlaceFiles(variants, label); } finally { setBusy(null); }
+        try { await onPlaceFiles(variants, label, moduleId); } finally { setBusy(null); }
     };
 
     if (!isOpen) return null;
@@ -163,7 +163,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                             {sets.length > 1 && (
                                                 <button
                                                     disabled={!!busy}
-                                                    onClick={() => place(allFiles, `${mod.label} (${allFiles.length} files)`)}
+                                                    onClick={() => place(allFiles, `${mod.label} (${allFiles.length} files)`, mod.id)}
                                                     className="w-full py-1.5 rounded-lg bg-sky-600/80 hover:bg-sky-500 disabled:opacity-40 text-white text-[10px] font-bold"
                                                 >
                                                     Place the whole module ({allFiles.length} files)
@@ -191,7 +191,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                                             </button>
                                                             <button
                                                                 disabled={!!busy}
-                                                                onClick={() => place(files, `${set.name} (${files.length} files)`)}
+                                                                onClick={() => place(files, `${set.name} (${files.length} files)`, mod.id)}
                                                                 className="px-2 py-1 rounded bg-sky-600/80 hover:bg-sky-500 disabled:opacity-40 text-[9px] font-bold text-white"
                                                                 title="Pick up these vanilla tiles; click on the canvas to drop them"
                                                             >

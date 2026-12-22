@@ -1,5 +1,6 @@
 
-import React, { useRef, useState, MouseEvent as ReactMouseEvent, useEffect, useCallback, useLayoutEffect } from 'react';
+import { heldAnchorForCursor, countOffCanvas, bringImagesOnCanvas, groupPixelBox, loadCliffLines, buildTileLineShapes, CliffLineInfo } from '../utils/theaterLayout';
+import React, { useRef, useState, MouseEvent as ReactMouseEvent, useEffect, useCallback, useLayoutEffect, useMemo } from 'react';
 import { buildLatMaskFromTwoToneImage, swapLatMask } from '../utils/latMaskHelper';
 import type { CanvasImage, RgbaColor, GridType, ProjectOverlay, OverlayFilters, ShuffleMode, JitterType, JitterShape, ContourSettings, MaskEntry, MaskGroup, TransitionStamp, ToolMode, OriginalColorSettings } from '../types';
 import { GRID_CONFIGS, DEFAULT_FILTERS } from '../constants';
@@ -45,6 +46,8 @@ import { Brush as LucideBrush } from 'lucide-react';
 import { autoMatchTileHeightsOnCanvas, computeHeldTilesPlacement } from '../utils/waeRampHelper';
 
 const SCROLL_PADDING = 500;
+const CANVAS_LEFT = 100;
+const CANVAS_TOP = 200;
 
 interface CanvasAreaProps {
     images: CanvasImage[];
@@ -633,10 +636,11 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
         
         if (oldZoom === nextZoom) return;
 
-        // Apply perfect mathematical zoom targeting!
-        const ratio = nextZoom / oldZoom;
-        viewport.scrollLeft = (clientX + oldScrollLeft) * ratio - clientX;
-        viewport.scrollTop = (clientY + oldScrollTop) * ratio - clientY;
+        // Keep the canvas point under the cursor in place (the canvas sits at CANVAS_LEFT/TOP in the scroll area).
+        const canvasX = (clientX + oldScrollLeft - CANVAS_LEFT) / oldZoom;
+        const canvasY = (clientY + oldScrollTop - CANVAS_TOP) / oldZoom;
+        viewport.scrollLeft = CANVAS_LEFT + canvasX * nextZoom - clientX;
+        viewport.scrollTop = CANVAS_TOP + canvasY * nextZoom - clientY;
     }, [zoom]);
 
     useEffect(() => {
@@ -684,6 +688,116 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
         };
     }, [setZoom]);
     
+    // ---------------------------------------------------------------- viewport helpers
+    const viewCellCfg = GRID_CONFIGS[activeGrid] || { width: 48, height: 24 };
+    const offCanvasCount = useMemo(
+        () => countOffCanvas(images, viewCellCfg.width, viewCellCfg.height, width, height),
+        [images, viewCellCfg.width, viewCellCfg.height, width, height]
+    );
+
+    /** Zooms and scrolls so the given canvas box fills the window. */
+    const fitViewToBox = useCallback((box: { x0: number; y0: number; x1: number; y1: number }, pad = 40) => {
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+        const vw = viewport.clientWidth, vh = viewport.clientHeight;
+        const bw = Math.max(48, box.x1 - box.x0), bh = Math.max(24, box.y1 - box.y0);
+        const z = Math.max(0.1, Math.min(4, Math.min((vw - pad * 2) / bw, (vh - pad * 2) / bh)));
+        setZoom(z);
+        requestAnimationFrame(() => {
+            const v = viewportRef.current;
+            if (!v) return;
+            const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+            v.scrollLeft = CANVAS_LEFT + cx * z - vw / 2;
+            v.scrollTop = CANVAS_TOP + cy * z - vh / 2;
+        });
+    }, [setZoom]);
+
+    const fitViewToTiles = useCallback(() => {
+        const box = groupPixelBox(images, viewCellCfg.width, viewCellCfg.height);
+        fitViewToBox(box || { x0: 0, y0: 0, x1: width, y1: height });
+    }, [images, viewCellCfg.width, viewCellCfg.height, width, height, fitViewToBox]);
+
+    const fitViewToCanvas = useCallback(() => fitViewToBox({ x0: 0, y0: 0, x1: width, y1: height }, 24), [fitViewToBox, width, height]);
+
+    const bringTilesIn = useCallback(() => {
+        if (!props.onImagesChange || images.length === 0) return;
+        const res = bringImagesOnCanvas(images, viewCellCfg.width, viewCellCfg.height, width, height);
+        props.onImagesChange(res.images, true);
+        if (!res.fits) {
+            setToolbarWarning("The tiles don't all fit on the canvas. Some still stick out at the bottom.");
+            setTimeout(() => setToolbarWarning(null), 4000);
+        }
+        const box = groupPixelBox(res.images, viewCellCfg.width, viewCellCfg.height);
+        if (box) fitViewToBox(box);
+    }, [images, viewCellCfg.width, viewCellCfg.height, width, height, fitViewToBox, props.onImagesChange]);
+
+    // Show the whole new group after a set is dropped (only when many tiles arrive at once).
+    const prevImageCountRef = useRef(images.length);
+    useEffect(() => {
+        const prev = prevImageCountRef.current;
+        prevImageCountRef.current = images.length;
+        if (images.length - prev >= 12 && prev >= 0) {
+            fitViewToTiles();
+        }
+    }, [images.length, fitViewToTiles]);
+
+    // Tile lines: cell borders of every tile and the cliff rim lines Theater Forge knows.
+    const [showTileLines, setShowTileLines] = useState(false);
+    const [cliffLines, setCliffLines] = useState<Record<string, CliffLineInfo> | null>(null);
+    useEffect(() => {
+        if (showTileLines && !cliffLines) loadCliffLines().then(setCliffLines).catch(() => {});
+    }, [showTileLines, cliffLines]);
+    const tileLineShapes = useMemo(
+        () => (showTileLines ? buildTileLineShapes(images, viewCellCfg.width, viewCellCfg.height, cliffLines) : null),
+        [showTileLines, images, viewCellCfg.width, viewCellCfg.height, cliffLines]
+    );
+
+    // Pan with the middle mouse button, or with Space + left mouse.
+    const spaceHeldRef = useRef(false);
+    const [isPanning, setIsPanning] = useState(false);
+    useEffect(() => {
+        const isTyping = (t: EventTarget | null) => {
+            const el = t as HTMLElement | null;
+            return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+        };
+        const down = (e: KeyboardEvent) => {
+            if (e.code === 'Space' && !isTyping(e.target)) {
+                if (!spaceHeldRef.current) spaceHeldRef.current = true;
+                if (viewportRef.current?.matches(':hover')) e.preventDefault();
+            }
+        };
+        const up = (e: KeyboardEvent) => { if (e.code === 'Space') spaceHeldRef.current = false; };
+        const blur = () => { spaceHeldRef.current = false; };
+        window.addEventListener('keydown', down);
+        window.addEventListener('keyup', up);
+        window.addEventListener('blur', blur);
+        return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); };
+    }, []);
+
+    const handleViewportPanStart = (e: ReactMouseEvent) => {
+        if (isThreeDMode) return;
+        const wantsPan = e.button === 1 || (e.button === 0 && spaceHeldRef.current);
+        if (!wantsPan) return;
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const sx = e.clientX, sy = e.clientY;
+        const sl = viewport.scrollLeft, st = viewport.scrollTop;
+        setIsPanning(true);
+        const move = (ev: MouseEvent) => {
+            viewport.scrollLeft = sl - (ev.clientX - sx);
+            viewport.scrollTop = st - (ev.clientY - sy);
+        };
+        const upFn = () => {
+            setIsPanning(false);
+            window.removeEventListener('mousemove', move);
+            window.removeEventListener('mouseup', upFn);
+        };
+        window.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', upFn);
+    };
+
     useEffect(() => {
         const handleKey = (e: KeyboardEvent) => setIsAltHeld(e.altKey);
         window.addEventListener('keydown', handleKey); window.addEventListener('keyup', handleKey);
@@ -1259,10 +1373,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
         
         if (heldImages && heldImages.length > 0) {
             const currentConfig = GRID_CONFIGS[activeGrid] || { width: 48, height: 24 };
-            const iso = screenToIso(startX, startY, currentConfig.width, currentConfig.height);
-            const firstSpan = getTileCellSpan(heldImages[0], currentConfig.width, currentConfig.height);
-            const anchorGridX = Math.round(iso.i) - firstSpan.minCol;
-            const anchorGridY = Math.round(iso.j) - firstSpan.minRow;
+            const { anchorGridX, anchorGridY } = heldAnchorForCursor(heldImages, startX, startY, currentConfig.width, currentConfig.height, width, height);
 
             const placedImages = computeHeldTilesPlacement(
                 heldImages,
@@ -1422,9 +1533,13 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
     const effectivePreviewMaskId = previewMaskId;
 
     return (
+        <>
         <div 
             ref={viewportRef} 
             className="flex-grow overflow-auto bg-[#0d1117] relative scrollbar-thin scrollbar-thumb-slate-700"
+            onMouseDownCapture={handleViewportPanStart}
+            onAuxClick={(e) => { if (e.button === 1) e.preventDefault(); }}
+            style={isPanning ? { cursor: 'grabbing' } : undefined}
             onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }}
             onDrop={handleDrop}
             onMouseMove={(e) => {
@@ -1919,7 +2034,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 onMouseDown={handleCanvasMouseDown}
                 onContextMenu={e => e.preventDefault()}
             >
-                <div id="main-canvas-container" ref={canvasContainerRef} onDrop={handleDrop} onDragOver={e => e.preventDefault()} className="absolute bg-[#0d1117] origin-top-left transition-transform duration-100" style={{ width, height, left: 100, top: 200, transform: `scale(${zoom})`, imageRendering: 'pixelated', cursor: toolMode === 'HAND_BRUSH' ? 'none' : 'default' }} onContextMenu={e => e.preventDefault()}>
+                <div id="main-canvas-container" ref={canvasContainerRef} onDrop={handleDrop} onDragOver={e => e.preventDefault()} className="absolute bg-[#0d1117] origin-top-left transition-transform duration-100" style={{ width, height, left: CANVAS_LEFT, top: CANVAS_TOP, transform: `scale(${zoom})`, imageRendering: 'pixelated', cursor: toolMode === 'HAND_BRUSH' ? 'none' : 'default', boxShadow: `0 0 0 ${Math.max(1, 1.5 / zoom)}px rgba(148, 163, 184, 0.45)`, backgroundColor: '#111821' }} onContextMenu={e => e.preventDefault()}>
                     <div className="canvas-background absolute inset-0 opacity-[0.03] bg-[linear-gradient(90deg,#888_1px,transparent_1px),linear-gradient(180deg,#888_1px,transparent_1px)] bg-[length:96px_96px] pointer-events-none"></div>
                     <IsometricGrid type={gridType} width={width} height={height} />
                     {isCapturingStamp && (
@@ -2205,12 +2320,20 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                         />
                     )}
 
+                    {tileLineShapes && (
+                        <svg className="absolute inset-0 pointer-events-none z-[9000]" width={width} height={height} style={{ overflow: 'visible' }}>
+                            {tileLineShapes.cells.map((pts, i) => (
+                                <polygon key={`c${i}`} points={pts} fill="none" stroke="rgba(56, 189, 248, 0.55)" strokeWidth={Math.max(0.5, 1 / zoom)} />
+                            ))}
+                            {tileLineShapes.rims.map((pts, i) => (
+                                <polyline key={`r${i}`} points={pts} fill="none" stroke="rgba(251, 146, 60, 0.95)" strokeWidth={Math.max(1.5, 2.5 / zoom)} strokeLinejoin="round" />
+                            ))}
+                        </svg>
+                    )}
+
                     {heldImages && heldImages.length > 0 && heldCursorPos && (() => {
                         const currentConfig = GRID_CONFIGS[activeGrid] || { width: 48, height: 24 };
-                        const iso = screenToIso(heldCursorPos.x, heldCursorPos.y, currentConfig.width, currentConfig.height);
-                        const firstSpan = getTileCellSpan(heldImages[0], currentConfig.width, currentConfig.height);
-                        const anchorGridX = Math.round(iso.i) - firstSpan.minCol;
-                        const anchorGridY = Math.round(iso.j) - firstSpan.minRow;
+                        const { anchorGridX, anchorGridY } = heldAnchorForCursor(heldImages, heldCursorPos.x, heldCursorPos.y, currentConfig.width, currentConfig.height, width, height);
                         const previewPlaced = computeHeldTilesPlacement(
                             heldImages,
                             anchorGridX,
@@ -2263,6 +2386,32 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 </div>
             )}
         </div>
+        {!isThreeDMode && (
+            <div className="absolute left-3 bottom-3 z-[400] flex items-center gap-1 bg-[#161b22]/90 backdrop-blur border border-slate-700/60 rounded-full px-2 py-1 shadow-xl text-[10px] text-slate-300 select-none">
+                <button onClick={fitViewToTiles} className="px-2 py-0.5 rounded-full hover:bg-white/10" title="Zoom so all tiles are in view">Fit tiles</button>
+                <button onClick={fitViewToCanvas} className="px-2 py-0.5 rounded-full hover:bg-white/10" title="Show the whole canvas (the lighter area with the thin border)">Whole canvas</button>
+                <button onClick={() => setZoom(1)} className="px-2 py-0.5 rounded-full hover:bg-white/10" title="Real size">100%</button>
+                <button
+                    onClick={() => setShowTileLines(v => !v)}
+                    className={`px-2 py-0.5 rounded-full ${showTileLines ? 'bg-sky-600/70 text-white' : 'hover:bg-white/10'}`}
+                    title="Show the cell borders of every tile (blue) and the cliff rim lines (orange), like Theater Forge knows them"
+                >
+                    Tile lines
+                </button>
+                <span className="px-1 text-slate-500 tabular-nums">{Math.round(zoom * 100)}%</span>
+                {offCanvasCount > 0 && (
+                    <button
+                        onClick={bringTilesIn}
+                        className="ml-1 px-2 py-0.5 rounded-full bg-amber-600/80 hover:bg-amber-500 text-white font-bold"
+                        title="Moves all tiles by whole cells so they sit on the canvas again (tiles that touch stay together)"
+                    >
+                        {offCanvasCount} tile{offCanvasCount === 1 ? '' : 's'} off the canvas: bring in
+                    </button>
+                )}
+                <span className="pl-1 text-slate-500 hidden md:inline" title="Pan the view">Middle mouse or Space + drag to pan</span>
+            </div>
+        )}
+        </>
     );
 };
 

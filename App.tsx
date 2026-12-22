@@ -19,6 +19,7 @@ import { bakeOverlaysToTile, clearImageCache, loadImage, renderOverlayToCanvas }
 import { saveProject, loadProject, ProjectData } from './src/services/projectService';
 import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
+import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule } from './utils/theaterLayout';
 import { loadStockTilesAsImages } from './utils/stockTiles';
 import type { TheaterVariant } from './utils/theaterCatalog';
 import JSZip from 'jszip';
@@ -2190,14 +2191,20 @@ const App: React.FC = () => {
                 overlays={overlays}
                 materials={theaterMaterials}
                 onChangeMaterials={setTheaterMaterials}
-                onPlaceFiles={async (variants: TheaterVariant[], label: string) => {
+                onPlaceFiles={async (variants: TheaterVariant[], label: string, moduleId?: string) => {
                     if (gridType !== 'ts_full') handleSetGridType('ts_full');
                     setIsLoading(`Loading ${label}...`);
                     try {
                         const res = await loadStockTilesAsImages(variants, activePalette, () => nextId.current++);
                         if (res.images.length > 0) {
-                            setHeldImages(res.images);
+                            const cfg = GRID_CONFIGS['ts_full'] || { width: 48, height: 24 };
+                            const templates = await loadAllLayoutTemplates();
+                            const laid = applyTheaterLayout(res.images, templates, templateForModule(moduleId), cfg.width, cfg.height, CANVAS_WIDTH - 48, CANVAS_HEIGHT - 16);
+                            setHeldImages(laid.images);
                             setSelectedImageIds(new Set());
+                            if (laid.height > CANVAS_HEIGHT - 16) {
+                                setError(`${label} is taller than the canvas, so some tiles will stick out at the bottom. Place its sets one by one, or use "Bring tiles in" afterwards.`);
+                            }
                         }
                         if (res.failed.length > 0) {
                             setError(`${res.failed.length} file(s) could not be loaded: ${res.failed.slice(0, 5).join(', ')}`);

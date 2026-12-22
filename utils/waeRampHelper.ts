@@ -464,7 +464,7 @@ export function computeHeldTilesPlacement(
     for (const img of heldImages) {
         const gridX = anchorGridX + img.gridX;
         const gridY = anchorGridY + img.gridY;
-        const heightLevel = autoSlopeSnap
+        const heightLevel = autoSlopeSnap && !img.lockHeight
             ? computeSmartTileHeightLevel(
                   img,
                   gridX,
@@ -474,8 +474,9 @@ export function computeHeldTilesPlacement(
                   cellH
               )
             : (img.heightLevel ?? 0);
+        const { lockHeight: _lock, ...rest } = img;
         placed.push({
-            ...img,
+            ...rest,
             gridX,
             gridY,
             heightLevel,

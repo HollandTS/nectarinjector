@@ -1,0 +1,7819 @@
+{
+ "note": "Temperate SHP objects from TIBSUN.MIX (isotemp.mix, temperat.mix). image frames first, shadow frames after (index 1 only).",
+ "objects": [
+  {
+   "name": "bboard01.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD01"
+   ]
+  },
+  {
+   "name": "bboard02.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD02"
+   ]
+  },
+  {
+   "name": "bboard03.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD03"
+   ]
+  },
+  {
+   "name": "bboard04.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD04"
+   ]
+  },
+  {
+   "name": "bboard05.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD05"
+   ]
+  },
+  {
+   "name": "bboard06.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "BBOARD06"
+   ]
+  },
+  {
+   "name": "bboard07.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "BBOARD07"
+   ]
+  },
+  {
+   "name": "bboard08.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "BBOARD08"
+   ]
+  },
+  {
+   "name": "bboard09.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD09"
+   ]
+  },
+  {
+   "name": "bboard10.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD10"
+   ]
+  },
+  {
+   "name": "bboard11.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD11"
+   ]
+  },
+  {
+   "name": "bboard12.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD12"
+   ]
+  },
+  {
+   "name": "bboard13.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "BBOARD13"
+   ]
+  },
+  {
+   "name": "bboard14.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x1",
+   "sections": [
+    "BBOARD14"
+   ]
+  },
+  {
+   "name": "bboard15.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x1",
+   "sections": [
+    "BBOARD15"
+   ]
+  },
+  {
+   "name": "bboard16.shp",
+   "mix": "isotemp",
+   "kind": "billboard",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x1",
+   "sections": [
+    "BBOARD16"
+   ]
+  },
+  {
+   "name": "c_shadow.shp",
+   "mix": "isotemp",
+   "kind": "shadow",
+   "pal": "iso",
+   "width": 144,
+   "height": 120,
+   "frames": 14,
+   "image_frames": 0,
+   "shadow_frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "city01.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 120,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "4x2",
+   "sections": [
+    "CITY01"
+   ]
+  },
+  {
+   "name": "city02.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x3",
+   "sections": [
+    "CITY02"
+   ]
+  },
+  {
+   "name": "city03.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "3x2",
+   "sections": [
+    "CITY03"
+   ]
+  },
+  {
+   "name": "city04.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 168,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "3x2",
+   "sections": [
+    "CITY04"
+   ]
+  },
+  {
+   "name": "city05.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 192,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "3x2",
+   "sections": [
+    "CITY05"
+   ]
+  },
+  {
+   "name": "city06.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "4x2",
+   "sections": [
+    "CITY06"
+   ]
+  },
+  {
+   "name": "city07.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "4x2",
+   "sections": [
+    "CITY07"
+   ]
+  },
+  {
+   "name": "city08.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CITY08"
+   ]
+  },
+  {
+   "name": "city09.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CITY09"
+   ]
+  },
+  {
+   "name": "city10.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CITY10"
+   ]
+  },
+  {
+   "name": "city11.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 120,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CITY11"
+   ]
+  },
+  {
+   "name": "city12.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CITY12"
+   ]
+  },
+  {
+   "name": "city13.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CITY13"
+   ]
+  },
+  {
+   "name": "city14.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 96,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CITY14"
+   ]
+  },
+  {
+   "name": "city15.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "4x2",
+   "sections": [
+    "CITY15"
+   ]
+  },
+  {
+   "name": "city16.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "4x2",
+   "sections": [
+    "CITY16"
+   ]
+  },
+  {
+   "name": "city17.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 168,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "4x3",
+   "sections": [
+    "CITY17"
+   ]
+  },
+  {
+   "name": "city18.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 192,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "3x5",
+   "sections": [
+    "CITY18"
+   ]
+  },
+  {
+   "name": "city19.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CITY19"
+   ]
+  },
+  {
+   "name": "city20.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CITY20"
+   ]
+  },
+  {
+   "name": "city21.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CITY21"
+   ]
+  },
+  {
+   "name": "city22.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 4,
+   "image_frames": 4,
+   "shadow_frames": [],
+   "foundation": "2x2",
+   "sections": [
+    "CITY22"
+   ]
+  },
+  {
+   "name": "ct0001.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "3x3",
+   "sections": [
+    "CA0001"
+   ]
+  },
+  {
+   "name": "ct0002.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "3x3",
+   "sections": [
+    "CA0002"
+   ]
+  },
+  {
+   "name": "ct0003.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CA0003"
+   ]
+  },
+  {
+   "name": "ct0004.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CA0004"
+   ]
+  },
+  {
+   "name": "ct0005.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0005"
+   ]
+  },
+  {
+   "name": "ct0006.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0006"
+   ]
+  },
+  {
+   "name": "ct0007.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0007"
+   ]
+  },
+  {
+   "name": "ct0008.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x3",
+   "sections": [
+    "CA0008"
+   ]
+  },
+  {
+   "name": "ct0009.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x3",
+   "sections": [
+    "CA0009"
+   ]
+  },
+  {
+   "name": "ct0010.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CA0010"
+   ]
+  },
+  {
+   "name": "ct0011.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0011"
+   ]
+  },
+  {
+   "name": "ct0012.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0012"
+   ]
+  },
+  {
+   "name": "ct0013.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "2x1",
+   "sections": [
+    "CA0013"
+   ]
+  },
+  {
+   "name": "ct0014.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CA0014"
+   ]
+  },
+  {
+   "name": "ct0015.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CA0015"
+   ]
+  },
+  {
+   "name": "ct0016.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CA0016"
+   ]
+  },
+  {
+   "name": "ct0017.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CA0017"
+   ]
+  },
+  {
+   "name": "ct0018.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0018"
+   ]
+  },
+  {
+   "name": "ct0019.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0019"
+   ]
+  },
+  {
+   "name": "ct0020.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0020"
+   ]
+  },
+  {
+   "name": "ct0021.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 4,
+   "image_frames": 2,
+   "shadow_frames": [
+    2,
+    3
+   ],
+   "foundation": "1x2",
+   "sections": [
+    "CA0021"
+   ]
+  },
+  {
+   "name": "ctaray.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CAARAY"
+   ]
+  },
+  {
+   "name": "ctaray_a.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CAARAY_A"
+   ]
+  },
+  {
+   "name": "ctaray_b.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CAARAY_B"
+   ]
+  },
+  {
+   "name": "ctaray_c.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 64,
+   "image_frames": 64,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CAARAY_C",
+    "CAARAY_CD"
+   ]
+  },
+  {
+   "name": "ctaray_d.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 48,
+   "image_frames": 48,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CAARAY_D",
+    "CAARAY_DD"
+   ]
+  },
+  {
+   "name": "ctarmr.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 192,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "4x4",
+   "sections": [
+    "CAARMR"
+   ]
+  },
+  {
+   "name": "ctarmr_a.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 192,
+   "frames": 20,
+   "image_frames": 20,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CAARMR_A"
+   ]
+  },
+  {
+   "name": "ctcrsh01.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 48,
+   "height": 48,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "1x1",
+   "sections": [
+    "CACRSH01"
+   ]
+  },
+  {
+   "name": "ctcrsh02.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 48,
+   "height": 48,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CACRSH02"
+   ]
+  },
+  {
+   "name": "ctcrsh03.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 48,
+   "height": 48,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CACRSH03"
+   ]
+  },
+  {
+   "name": "ctcrsh04.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 48,
+   "height": 48,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CACRSH04"
+   ]
+  },
+  {
+   "name": "ctcrsh05.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 48,
+   "height": 48,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CACRSH05"
+   ]
+  },
+  {
+   "name": "ctdam.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 168,
+   "frames": 4,
+   "image_frames": 4,
+   "shadow_frames": [],
+   "foundation": "2x5",
+   "sections": [
+    "CTDAM"
+   ]
+  },
+  {
+   "name": "ctdam_a.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 168,
+   "frames": 40,
+   "image_frames": 40,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CTDAM_A",
+    "CTDAM_AD"
+   ]
+  },
+  {
+   "name": "ctdam_b.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 240,
+   "height": 168,
+   "frames": 32,
+   "image_frames": 16,
+   "shadow_frames": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+   ],
+   "foundation": "",
+   "sections": [
+    "CTDAM_B",
+    "CTDAM_BD"
+   ]
+  },
+  {
+   "name": "cthosp.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 168,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "3x4",
+   "sections": [
+    "CAHOSP"
+   ]
+  },
+  {
+   "name": "cthosp_a.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 168,
+   "frames": 18,
+   "image_frames": 18,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CAHOSP_A"
+   ]
+  },
+  {
+   "name": "ctpyr01.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "CAPYR01"
+   ]
+  },
+  {
+   "name": "ctpyr02.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "4x4",
+   "sections": [
+    "CAPYR02"
+   ]
+  },
+  {
+   "name": "ctpyr03.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "4x4",
+   "sections": [
+    "CAPYR03"
+   ]
+  },
+  {
+   "name": "ctvega.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 192,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "4x4",
+   "sections": [
+    "CTVEGA"
+   ]
+  },
+  {
+   "name": "gtcnstmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 48,
+   "image_frames": 24,
+   "shadow_frames": [
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtcommmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtctwrmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 22,
+   "image_frames": 11,
+   "shadow_frames": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtdeptmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 20,
+   "image_frames": 10,
+   "shadow_frames": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtdropmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 144,
+   "frames": 34,
+   "image_frames": 17,
+   "shadow_frames": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtfiremk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 34,
+   "image_frames": 17,
+   "shadow_frames": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gthpadmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 38,
+   "image_frames": 19,
+   "shadow_frames": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gticbmmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 120,
+   "frames": 60,
+   "image_frames": 30,
+   "shadow_frames": [
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtkodk.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 144,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "4x2",
+   "sections": [
+    "GAKODK"
+   ]
+  },
+  {
+   "name": "gtkodk_a.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 144,
+   "frames": 48,
+   "image_frames": 48,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAKODK_A",
+    "GAKODK_AD"
+   ]
+  },
+  {
+   "name": "gtkodk_b.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 144,
+   "frames": 44,
+   "image_frames": 44,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAKODK_B"
+   ]
+  },
+  {
+   "name": "gtkodk_c.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 144,
+   "frames": 60,
+   "image_frames": 60,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAKODK_C",
+    "GAKODK_CD"
+   ]
+  },
+  {
+   "name": "gtoldcc1.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "2x2",
+   "sections": [
+    "GAOLDCC1"
+   ]
+  },
+  {
+   "name": "gtoldcc2.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GAOLDCC2"
+   ]
+  },
+  {
+   "name": "gtoldcc3.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GAOLDCC3"
+   ]
+  },
+  {
+   "name": "gtoldcc4.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GAOLDCC4"
+   ]
+  },
+  {
+   "name": "gtoldcc5.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GAOLDCC5"
+   ]
+  },
+  {
+   "name": "gtoldcc6.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "2x2",
+   "sections": [
+    "GAOLDCC6"
+   ]
+  },
+  {
+   "name": "gtpilemk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtplugmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 34,
+   "image_frames": 17,
+   "shadow_frames": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtpowrmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtradrmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtsilomk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 38,
+   "image_frames": 19,
+   "shadow_frames": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gttechmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 120,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "gtweapmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "lobrdg01.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG01"
+   ]
+  },
+  {
+   "name": "lobrdg02.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG02"
+   ]
+  },
+  {
+   "name": "lobrdg03.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG03"
+   ]
+  },
+  {
+   "name": "lobrdg04.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG04"
+   ]
+  },
+  {
+   "name": "lobrdg05.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG05"
+   ]
+  },
+  {
+   "name": "lobrdg06.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG06"
+   ]
+  },
+  {
+   "name": "lobrdg07.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG07"
+   ]
+  },
+  {
+   "name": "lobrdg08.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG08"
+   ]
+  },
+  {
+   "name": "lobrdg09.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG09"
+   ]
+  },
+  {
+   "name": "lobrdg10.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG10"
+   ]
+  },
+  {
+   "name": "lobrdg11.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG11"
+   ]
+  },
+  {
+   "name": "lobrdg12.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG12"
+   ]
+  },
+  {
+   "name": "lobrdg13.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG13"
+   ]
+  },
+  {
+   "name": "lobrdg14.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG14"
+   ]
+  },
+  {
+   "name": "lobrdg15.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG15"
+   ]
+  },
+  {
+   "name": "lobrdg16.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG16"
+   ]
+  },
+  {
+   "name": "lobrdg17.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG17"
+   ]
+  },
+  {
+   "name": "lobrdg18.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG18"
+   ]
+  },
+  {
+   "name": "lobrdg19.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG19"
+   ]
+  },
+  {
+   "name": "lobrdg20.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG20"
+   ]
+  },
+  {
+   "name": "lobrdg21.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG21"
+   ]
+  },
+  {
+   "name": "lobrdg22.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG22"
+   ]
+  },
+  {
+   "name": "lobrdg23.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG23"
+   ]
+  },
+  {
+   "name": "lobrdg24.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG24"
+   ]
+  },
+  {
+   "name": "lobrdg25.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG25"
+   ]
+  },
+  {
+   "name": "lobrdg26.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG26"
+   ]
+  },
+  {
+   "name": "lobrdg27.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG27"
+   ]
+  },
+  {
+   "name": "lobrdg28.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDG28"
+   ]
+  },
+  {
+   "name": "lobrdge1.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDGE1"
+   ]
+  },
+  {
+   "name": "lobrdge2.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDGE2"
+   ]
+  },
+  {
+   "name": "lobrdge3.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDGE3"
+   ]
+  },
+  {
+   "name": "lobrdge4.tem",
+   "mix": "isotemp",
+   "kind": "bridge_low",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "LOBRDGE4"
+   ]
+  },
+  {
+   "name": "ntapwrmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 38,
+   "image_frames": 19,
+   "shadow_frames": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "nthandmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 30,
+   "image_frames": 15,
+   "shadow_frames": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "nthpadmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntlasrmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 42,
+   "image_frames": 21,
+   "shadow_frames": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntmislmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 36,
+   "image_frames": 36,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntmntk.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x3",
+   "sections": [
+    "NAMNTK"
+   ]
+  },
+  {
+   "name": "ntmntk_a.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 16,
+   "image_frames": 16,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAMNTK_A"
+   ]
+  },
+  {
+   "name": "ntobelmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 38,
+   "image_frames": 19,
+   "shadow_frames": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntpostmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 24,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntpowrmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 38,
+   "image_frames": 19,
+   "shadow_frames": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntpulsmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntpyra.shp",
+   "mix": "isotemp",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 192,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "4x4",
+   "sections": [
+    "NTPYRA"
+   ]
+  },
+  {
+   "name": "ntradrmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 144,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntrefnmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 40,
+   "image_frames": 20,
+   "shadow_frames": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntsammk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntstlhmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 38,
+   "image_frames": 19,
+   "shadow_frames": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "nttechmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 36,
+   "image_frames": 18,
+   "shadow_frames": [
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "nttmplmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 34,
+   "image_frames": 17,
+   "shadow_frames": [
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntwastmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 38,
+   "image_frames": 19,
+   "shadow_frames": [
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "ntweapmk.shp",
+   "mix": "isotemp",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 44,
+   "image_frames": 22,
+   "shadow_frames": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "tracks01.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS01"
+   ]
+  },
+  {
+   "name": "tracks02.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS02"
+   ]
+  },
+  {
+   "name": "tracks03.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS03"
+   ]
+  },
+  {
+   "name": "tracks04.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS04"
+   ]
+  },
+  {
+   "name": "tracks05.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS05"
+   ]
+  },
+  {
+   "name": "tracks06.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS06"
+   ]
+  },
+  {
+   "name": "tracks07.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS07"
+   ]
+  },
+  {
+   "name": "tracks08.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS08"
+   ]
+  },
+  {
+   "name": "tracks09.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS09"
+   ]
+  },
+  {
+   "name": "tracks10.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS10"
+   ]
+  },
+  {
+   "name": "tracks11.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS11"
+   ]
+  },
+  {
+   "name": "tracks12.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS12"
+   ]
+  },
+  {
+   "name": "tracks13.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS13"
+   ]
+  },
+  {
+   "name": "tracks14.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS14"
+   ]
+  },
+  {
+   "name": "tracks15.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS15"
+   ]
+  },
+  {
+   "name": "tracks16.tem",
+   "mix": "isotemp",
+   "kind": "track",
+   "pal": "iso",
+   "width": 96,
+   "height": 72,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKS16"
+   ]
+  },
+  {
+   "name": "trtunn01.tem",
+   "mix": "isotemp",
+   "kind": "track_tunnel",
+   "pal": "iso",
+   "width": 240,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TRACKTUNNEL01",
+    "TRTUNN01"
+   ]
+  },
+  {
+   "name": "trtunn02.tem",
+   "mix": "isotemp",
+   "kind": "track_tunnel",
+   "pal": "iso",
+   "width": 288,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TRACKTUNNEL02",
+    "TRTUNN02"
+   ]
+  },
+  {
+   "name": "trtunn03.tem",
+   "mix": "isotemp",
+   "kind": "track_tunnel",
+   "pal": "iso",
+   "width": 240,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TRACKTUNNEL03",
+    "TRTUNN03"
+   ]
+  },
+  {
+   "name": "trtunn04.tem",
+   "mix": "isotemp",
+   "kind": "track_tunnel",
+   "pal": "iso",
+   "width": 240,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TRACKTUNNEL04",
+    "TRTUNN04"
+   ]
+  },
+  {
+   "name": "tuntop01.tem",
+   "mix": "isotemp",
+   "kind": "track_tunnel",
+   "pal": "iso",
+   "width": 240,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "TUNTOP01"
+   ]
+  },
+  {
+   "name": "tuntop02.tem",
+   "mix": "isotemp",
+   "kind": "track_tunnel",
+   "pal": "iso",
+   "width": 288,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TUNTOP02"
+   ]
+  },
+  {
+   "name": "tuntop03.tem",
+   "mix": "isotemp",
+   "kind": "track_tunnel",
+   "pal": "iso",
+   "width": 240,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TUNTOP03"
+   ]
+  },
+  {
+   "name": "tuntop04.tem",
+   "mix": "isotemp",
+   "kind": "track_tunnel",
+   "pal": "iso",
+   "width": 240,
+   "height": 192,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TUNTOP04"
+   ]
+  },
+  {
+   "name": "ufo.tem",
+   "mix": "isotemp",
+   "kind": "ufo",
+   "pal": "iso",
+   "width": 640,
+   "height": 480,
+   "frames": 1,
+   "image_frames": 1,
+   "shadow_frames": [],
+   "foundation": "6x4",
+   "sections": [
+    "UFO"
+   ]
+  },
+  {
+   "name": "veinatac.tem",
+   "mix": "isotemp",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 24,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "VEINATAC"
+   ]
+  },
+  {
+   "name": "veins.tem",
+   "mix": "isotemp",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 122,
+   "image_frames": 122,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "VEINS"
+   ]
+  },
+  {
+   "name": "wa01x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 107,
+   "height": 99,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA01X"
+   ]
+  },
+  {
+   "name": "wa02x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 97,
+   "height": 99,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA02X"
+   ]
+  },
+  {
+   "name": "wa03x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 128,
+   "height": 113,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA03X"
+   ]
+  },
+  {
+   "name": "wa04x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 102,
+   "height": 97,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA04X"
+   ]
+  },
+  {
+   "name": "wb01x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 109,
+   "height": 105,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA01X",
+    "WB01X"
+   ]
+  },
+  {
+   "name": "wb02x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 94,
+   "height": 97,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA02X",
+    "WB02X"
+   ]
+  },
+  {
+   "name": "wb03x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 106,
+   "height": 115,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA03X",
+    "WB03X"
+   ]
+  },
+  {
+   "name": "wb04x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 103,
+   "height": 94,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA04X",
+    "WB04X"
+   ]
+  },
+  {
+   "name": "wc01x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 53,
+   "height": 32,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA01X",
+    "WC01X"
+   ]
+  },
+  {
+   "name": "wc02x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 40,
+   "height": 33,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA02X",
+    "WC02X"
+   ]
+  },
+  {
+   "name": "wc03x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 69,
+   "height": 44,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA03X",
+    "WC03X"
+   ]
+  },
+  {
+   "name": "wc04x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 54,
+   "height": 33,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA04X",
+    "WC04X"
+   ]
+  },
+  {
+   "name": "wd01x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 44,
+   "height": 38,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA01X",
+    "WD01X"
+   ]
+  },
+  {
+   "name": "wd02x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 44,
+   "height": 30,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA02X",
+    "WD02X"
+   ]
+  },
+  {
+   "name": "wd03x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 63,
+   "height": 43,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA03X",
+    "WD03X"
+   ]
+  },
+  {
+   "name": "wd04x.tem",
+   "mix": "isotemp",
+   "kind": "waterfall_anim",
+   "pal": "iso",
+   "width": 52,
+   "height": 29,
+   "frames": 16,
+   "image_frames": 8,
+   "shadow_frames": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "foundation": "",
+   "sections": [
+    "WA04X",
+    "WD04X"
+   ]
+  },
+  {
+   "name": "bigblue.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 20,
+   "image_frames": 20,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BIGBLUE"
+   ]
+  },
+  {
+   "name": "bridge.tem",
+   "mix": "temperat",
+   "kind": "bridge_high",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 36,
+   "image_frames": 18,
+   "shadow_frames": [
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "foundation": "",
+   "sections": [
+    "BRIDGE",
+    "BRIDGE1",
+    "BRIDGE2"
+   ]
+  },
+  {
+   "name": "btib01.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 24,
+   "frames": 14,
+   "image_frames": 7,
+   "shadow_frames": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "btib02.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 24,
+   "frames": 14,
+   "image_frames": 7,
+   "shadow_frames": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "btib03.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 24,
+   "frames": 14,
+   "image_frames": 7,
+   "shadow_frames": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "foundation": "",
+   "sections": []
+  },
+  {
+   "name": "burnt01.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT01"
+   ]
+  },
+  {
+   "name": "burnt02.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT02"
+   ]
+  },
+  {
+   "name": "burnt03.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT03"
+   ]
+  },
+  {
+   "name": "burnt04.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT04"
+   ]
+  },
+  {
+   "name": "burnt05.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT05"
+   ]
+  },
+  {
+   "name": "burnt06.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT06"
+   ]
+  },
+  {
+   "name": "burnt07.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT07"
+   ]
+  },
+  {
+   "name": "burnt08.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT08"
+   ]
+  },
+  {
+   "name": "burnt09.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT09"
+   ]
+  },
+  {
+   "name": "burnt10.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT10"
+   ]
+  },
+  {
+   "name": "burnt11.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT11"
+   ]
+  },
+  {
+   "name": "burnt12.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "BURNT12"
+   ]
+  },
+  {
+   "name": "crate.tem",
+   "mix": "temperat",
+   "kind": "crate",
+   "pal": "iso",
+   "width": 48,
+   "height": 48,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "CRATE"
+   ]
+  },
+  {
+   "name": "crater01.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER01"
+   ]
+  },
+  {
+   "name": "crater02.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER02"
+   ]
+  },
+  {
+   "name": "crater03.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER03"
+   ]
+  },
+  {
+   "name": "crater04.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER04"
+   ]
+  },
+  {
+   "name": "crater05.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER05"
+   ]
+  },
+  {
+   "name": "crater06.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER06"
+   ]
+  },
+  {
+   "name": "crater07.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER07"
+   ]
+  },
+  {
+   "name": "crater08.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER08"
+   ]
+  },
+  {
+   "name": "crater09.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER09"
+   ]
+  },
+  {
+   "name": "crater10.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER10"
+   ]
+  },
+  {
+   "name": "crater11.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER11"
+   ]
+  },
+  {
+   "name": "crater12.tem",
+   "mix": "temperat",
+   "kind": "smudge",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRATER12"
+   ]
+  },
+  {
+   "name": "crystal1.tem",
+   "mix": "temperat",
+   "kind": "crystal",
+   "pal": "iso",
+   "width": 7,
+   "height": 7,
+   "frames": 30,
+   "image_frames": 30,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRYSTAL1"
+   ]
+  },
+  {
+   "name": "crystal2.tem",
+   "mix": "temperat",
+   "kind": "crystal",
+   "pal": "iso",
+   "width": 7,
+   "height": 6,
+   "frames": 30,
+   "image_frames": 30,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRYSTAL2"
+   ]
+  },
+  {
+   "name": "crystal3.tem",
+   "mix": "temperat",
+   "kind": "crystal",
+   "pal": "iso",
+   "width": 5,
+   "height": 6,
+   "frames": 30,
+   "image_frames": 30,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRYSTAL3"
+   ]
+  },
+  {
+   "name": "crystal4.tem",
+   "mix": "temperat",
+   "kind": "crystal",
+   "pal": "iso",
+   "width": 5,
+   "height": 5,
+   "frames": 30,
+   "image_frames": 30,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "CRYSTAL4",
+    "DOGSHARD"
+   ]
+  },
+  {
+   "name": "ctbhut.shp",
+   "mix": "temperat",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 96,
+   "height": 48,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "CABHUT"
+   ]
+  },
+  {
+   "name": "gtarty.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 72,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "GAARTY"
+   ]
+  },
+  {
+   "name": "gtcnst.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "3x3",
+   "sections": [
+    "GACNST"
+   ]
+  },
+  {
+   "name": "gtcnst_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 40,
+   "image_frames": 40,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GACNST_A",
+    "GACNST_AD"
+   ]
+  },
+  {
+   "name": "gtcnst_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 20,
+   "image_frames": 20,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GACNST_B"
+   ]
+  },
+  {
+   "name": "gtcnst_c.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 60,
+   "image_frames": 60,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GACNST_C",
+    "GACNST_CD"
+   ]
+  },
+  {
+   "name": "gtcnst_d.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 40,
+   "image_frames": 40,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GACNST_D"
+   ]
+  },
+  {
+   "name": "gtctwr.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "GACTWR"
+   ]
+  },
+  {
+   "name": "gtctwr_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 12,
+   "image_frames": 12,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GACTWR_A"
+   ]
+  },
+  {
+   "name": "gtctwr_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 64,
+   "image_frames": 64,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GACTWR_B",
+    "GAVULC"
+   ]
+  },
+  {
+   "name": "gtctwr_c.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 96,
+   "image_frames": 96,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GACTWR_C",
+    "GAROCK"
+   ]
+  },
+  {
+   "name": "gtctwr_d.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 64,
+   "image_frames": 64,
+   "shadow_frames": [],
+   "foundation": "1x1",
+   "sections": [
+    "GACSAM",
+    "GACTWR_D",
+    "NASAM_A"
+   ]
+  },
+  {
+   "name": "gtdept.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "3x3",
+   "sections": [
+    "GADEPT"
+   ]
+  },
+  {
+   "name": "gtdept_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 20,
+   "image_frames": 20,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GADEPT_A",
+    "GADEPT_AD"
+   ]
+  },
+  {
+   "name": "gtdept_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 14,
+   "image_frames": 14,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GADEPT_B"
+   ]
+  },
+  {
+   "name": "gtdept_c.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GADEPT_C1",
+    "GADEPT_C2",
+    "GADEPT_C3"
+   ]
+  },
+  {
+   "name": "gtdept_d.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 28,
+   "image_frames": 28,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GADEPT_D",
+    "GADEPT_DD"
+   ]
+  },
+  {
+   "name": "gtdpsa.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "GADPSA"
+   ]
+  },
+  {
+   "name": "gtdpsa_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 10,
+   "image_frames": 10,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GADPSA_A"
+   ]
+  },
+  {
+   "name": "gtfire.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "3x2",
+   "sections": [
+    "GAFIRE"
+   ]
+  },
+  {
+   "name": "gtfire_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAFIRE_B"
+   ]
+  },
+  {
+   "name": "gtfire_c.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 12,
+   "image_frames": 12,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAFIRE_C"
+   ]
+  },
+  {
+   "name": "gtfsdf.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 128,
+   "image_frames": 128,
+   "shadow_frames": [],
+   "foundation": "1x1",
+   "sections": [
+    "GAFSDF"
+   ]
+  },
+  {
+   "name": "gtfsdf_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 8,
+   "image_frames": 8,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAFSDF_A"
+   ]
+  },
+  {
+   "name": "gtgate_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 42,
+   "image_frames": 21,
+   "shadow_frames": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "foundation": "3x1",
+   "sections": [
+    "GAGATE_A"
+   ]
+  },
+  {
+   "name": "gtgate_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 42,
+   "image_frames": 21,
+   "shadow_frames": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "foundation": "1x3",
+   "sections": [
+    "GAGATE_B"
+   ]
+  },
+  {
+   "name": "gthpad.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GAHPAD"
+   ]
+  },
+  {
+   "name": "gthpad_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAHPAD_A",
+    "GAHPAD_AD"
+   ]
+  },
+  {
+   "name": "gticbm.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 120,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "GAICBM"
+   ]
+  },
+  {
+   "name": "gticbm_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 120,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAICBM_A"
+   ]
+  },
+  {
+   "name": "gtlite.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "iso",
+   "width": 48,
+   "height": 48,
+   "frames": 4,
+   "image_frames": 4,
+   "shadow_frames": [],
+   "foundation": "1x1",
+   "sections": [
+    "BLUELAMP",
+    "GALITE",
+    "GRENLAMP",
+    "INBLULMP",
+    "INGALITE",
+    "INGRNLMP"
+   ]
+  },
+  {
+   "name": "gtpave.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 25,
+   "height": 21,
+   "frames": 2,
+   "image_frames": 2,
+   "shadow_frames": [],
+   "foundation": "4x4",
+   "sections": [
+    "GAPAVE"
+   ]
+  },
+  {
+   "name": "gtpile.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GAPILE"
+   ]
+  },
+  {
+   "name": "gtpile_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 16,
+   "image_frames": 16,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPILE_A"
+   ]
+  },
+  {
+   "name": "gtpile_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 16,
+   "image_frames": 16,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPILE_B"
+   ]
+  },
+  {
+   "name": "gtpile_c.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 28,
+   "image_frames": 28,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPILE_C",
+    "GAPILE_CD"
+   ]
+  },
+  {
+   "name": "gtplug.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x3",
+   "sections": [
+    "GAPLUG"
+   ]
+  },
+  {
+   "name": "gtplug_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 40,
+   "image_frames": 40,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPLUG_A"
+   ]
+  },
+  {
+   "name": "gtplug_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 40,
+   "image_frames": 40,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPLUG_B",
+    "GAPLUG_BD"
+   ]
+  },
+  {
+   "name": "gtplug_c.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 16,
+   "image_frames": 16,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPLUG_C"
+   ]
+  },
+  {
+   "name": "gtplug_d.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 30,
+   "image_frames": 30,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPLUG1",
+    "GAPLUG_D"
+   ]
+  },
+  {
+   "name": "gtplug_e.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 30,
+   "image_frames": 30,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPLUG2",
+    "GAPLUG_E"
+   ]
+  },
+  {
+   "name": "gtplug_f.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 30,
+   "image_frames": 30,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPLUG3",
+    "GAPLUG_F"
+   ]
+  },
+  {
+   "name": "gtpowr.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GAPOWR"
+   ]
+  },
+  {
+   "name": "gtpowr_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 48,
+   "image_frames": 48,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPOWR_A",
+    "GAPOWR_AD"
+   ]
+  },
+  {
+   "name": "gtpowr_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 24,
+   "image_frames": 24,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAPOWRUP",
+    "GAPOWR_B"
+   ]
+  },
+  {
+   "name": "gtradr.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GARADR"
+   ]
+  },
+  {
+   "name": "gtradr_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 60,
+   "image_frames": 60,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GARADR_A",
+    "GARADR_AD"
+   ]
+  },
+  {
+   "name": "gtsand.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 64,
+   "image_frames": 32,
+   "shadow_frames": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "GASAND"
+   ]
+  },
+  {
+   "name": "gtsilo.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "GASILO"
+   ]
+  },
+  {
+   "name": "gtsilo_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 16,
+   "image_frames": 16,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GASILO_A",
+    "GASILO_AD"
+   ]
+  },
+  {
+   "name": "gtsilo_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 64,
+   "image_frames": 64,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GASILO_B",
+    "GASILO_BD"
+   ]
+  },
+  {
+   "name": "gtspot.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "GASPOT"
+   ]
+  },
+  {
+   "name": "gtspot_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GASPOT_A",
+    "GASPOT_AD"
+   ]
+  },
+  {
+   "name": "gttech.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 120,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "3x2",
+   "sections": [
+    "GATECH"
+   ]
+  },
+  {
+   "name": "gttech_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 120,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GATECH_A",
+    "GATECH_AD"
+   ]
+  },
+  {
+   "name": "gttick.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 48,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "GATICK"
+   ]
+  },
+  {
+   "name": "gtwall.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 96,
+   "image_frames": 48,
+   "shadow_frames": [
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "GAWALL"
+   ]
+  },
+  {
+   "name": "gtweap.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "4x3",
+   "sections": [
+    "GAWEAP"
+   ]
+  },
+  {
+   "name": "gtweap_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAWEAP_A"
+   ]
+  },
+  {
+   "name": "gtweap_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 16,
+   "image_frames": 16,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAWEAP_B"
+   ]
+  },
+  {
+   "name": "gtweap_c.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 8,
+   "image_frames": 8,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "GAWEAP_C"
+   ]
+  },
+  {
+   "name": "ntapwr.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x3",
+   "sections": [
+    "NAAPWR"
+   ]
+  },
+  {
+   "name": "ntapwr_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 36,
+   "image_frames": 36,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAAPWR_A",
+    "NAAPWR_AD"
+   ]
+  },
+  {
+   "name": "ntfnce.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "1x1",
+   "sections": [
+    "NAFNCE"
+   ]
+  },
+  {
+   "name": "ntgate_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 30,
+   "image_frames": 15,
+   "shadow_frames": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "foundation": "3x1",
+   "sections": [
+    "NAGATE_A"
+   ]
+  },
+  {
+   "name": "ntgate_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 30,
+   "image_frames": 15,
+   "shadow_frames": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "foundation": "1x3",
+   "sections": [
+    "NAGATE_B"
+   ]
+  },
+  {
+   "name": "nthand.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "3x2",
+   "sections": [
+    "NAHAND"
+   ]
+  },
+  {
+   "name": "nthand_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 20,
+   "image_frames": 20,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAHAND_A"
+   ]
+  },
+  {
+   "name": "nthand_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 120,
+   "frames": 48,
+   "image_frames": 48,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAHAND_B",
+    "NAHAND_BD"
+   ]
+  },
+  {
+   "name": "nthpad.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "NAHPAD"
+   ]
+  },
+  {
+   "name": "nthpad_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 184,
+   "image_frames": 184,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAHPAD_A",
+    "NAHPAD_AD"
+   ]
+  },
+  {
+   "name": "ntlasr.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "NALASR"
+   ]
+  },
+  {
+   "name": "ntmisl.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 6,
+   "shadow_frames": [],
+   "foundation": "2x2",
+   "sections": [
+    "NAMISL"
+   ]
+  },
+  {
+   "name": "ntmisl_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 44,
+   "image_frames": 44,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAMISL_A",
+    "NAMISL_AD"
+   ]
+  },
+  {
+   "name": "ntmisl_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 40,
+   "image_frames": 40,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAMISL_B",
+    "NAMISL_BD"
+   ]
+  },
+  {
+   "name": "ntobel.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "NAOBEL"
+   ]
+  },
+  {
+   "name": "ntobel_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 24,
+   "image_frames": 24,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAOBEL_A"
+   ]
+  },
+  {
+   "name": "ntobel_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 24,
+   "image_frames": 24,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAOBEL_B"
+   ]
+  },
+  {
+   "name": "ntpost.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "NAPOST"
+   ]
+  },
+  {
+   "name": "ntpost_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 48,
+   "image_frames": 48,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAPOST_A",
+    "NAPOST_AD"
+   ]
+  },
+  {
+   "name": "ntpost_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 28,
+   "image_frames": 28,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAPOST_B"
+   ]
+  },
+  {
+   "name": "ntpowr.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "NAPOWR"
+   ]
+  },
+  {
+   "name": "ntpowr_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 36,
+   "image_frames": 36,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAPOWR_A",
+    "NAPOWR_AD"
+   ]
+  },
+  {
+   "name": "ntpuls.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "NAPULS"
+   ]
+  },
+  {
+   "name": "ntpuls_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 122,
+   "image_frames": 122,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAPULS_A"
+   ]
+  },
+  {
+   "name": "ntpyra_a.shp",
+   "mix": "temperat",
+   "kind": "civilian",
+   "pal": "iso",
+   "width": 192,
+   "height": 192,
+   "frames": 64,
+   "image_frames": 64,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NTPYRA_A",
+    "NTPYRA_AD"
+   ]
+  },
+  {
+   "name": "ntradr.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 144,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "NARADR"
+   ]
+  },
+  {
+   "name": "ntradr_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 144,
+   "frames": 96,
+   "image_frames": 96,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NARADR_A",
+    "NARADR_AD"
+   ]
+  },
+  {
+   "name": "ntrefn.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "4x3",
+   "sections": [
+    "NAREFN",
+    "PROC"
+   ]
+  },
+  {
+   "name": "ntrefn_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 10,
+   "image_frames": 10,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAREFN_A",
+    "NAREFN_AR"
+   ]
+  },
+  {
+   "name": "ntrefn_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 40,
+   "image_frames": 40,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAREFN_B"
+   ]
+  },
+  {
+   "name": "ntrefn_c.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAREFN_C"
+   ]
+  },
+  {
+   "name": "ntsam.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "NASAM"
+   ]
+  },
+  {
+   "name": "ntstlh.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "3x2",
+   "sections": [
+    "NASTLH"
+   ]
+  },
+  {
+   "name": "ntstlh_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 96,
+   "frames": 16,
+   "image_frames": 16,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NASTLH_A",
+    "NASTLH_AD"
+   ]
+  },
+  {
+   "name": "nttech.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "2x2",
+   "sections": [
+    "NATECH"
+   ]
+  },
+  {
+   "name": "nttech_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 96,
+   "height": 96,
+   "frames": 40,
+   "image_frames": 40,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NATECH_A"
+   ]
+  },
+  {
+   "name": "nttmpl.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "4x3",
+   "sections": [
+    "NATMPL"
+   ]
+  },
+  {
+   "name": "nttmpl_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NATMPL_A"
+   ]
+  },
+  {
+   "name": "ntwall.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 96,
+   "image_frames": 48,
+   "shadow_frames": [
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    90,
+    91,
+    92,
+    93,
+    94,
+    95
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "NAWALL"
+   ]
+  },
+  {
+   "name": "ntwast.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "3x3",
+   "sections": [
+    "NAWAST"
+   ]
+  },
+  {
+   "name": "ntwast_a.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 80,
+   "image_frames": 80,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAWAST_A",
+    "NAWAST_AD"
+   ]
+  },
+  {
+   "name": "ntwast_b.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 32,
+   "image_frames": 32,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "NAWAST_B",
+    "NAWAST_BD"
+   ]
+  },
+  {
+   "name": "ntweap.shp",
+   "mix": "temperat",
+   "kind": "faction",
+   "pal": "unit",
+   "width": 192,
+   "height": 168,
+   "frames": 6,
+   "image_frames": 3,
+   "shadow_frames": [
+    3,
+    4,
+    5
+   ],
+   "foundation": "4x3",
+   "sections": [
+    "NAWEAP"
+   ]
+  },
+  {
+   "name": "railbrdg.tem",
+   "mix": "temperat",
+   "kind": "bridge_high",
+   "pal": "iso",
+   "width": 144,
+   "height": 144,
+   "frames": 36,
+   "image_frames": 18,
+   "shadow_frames": [
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "foundation": "",
+   "sections": [
+    "RAILBRDG",
+    "RAILBRDG1",
+    "RAILBRDG2"
+   ]
+  },
+  {
+   "name": "srock01.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "SROCK01"
+   ]
+  },
+  {
+   "name": "srock02.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "SROCK02"
+   ]
+  },
+  {
+   "name": "srock03.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "SROCK03"
+   ]
+  },
+  {
+   "name": "srock04.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "SROCK04"
+   ]
+  },
+  {
+   "name": "srock05.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "SROCK05"
+   ]
+  },
+  {
+   "name": "tib01.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB01",
+    "TIB2_01",
+    "TIB3_01"
+   ]
+  },
+  {
+   "name": "tib02.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB02",
+    "TIB2_02",
+    "TIB3_02"
+   ]
+  },
+  {
+   "name": "tib03.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB03",
+    "TIB2_03",
+    "TIB3_03"
+   ]
+  },
+  {
+   "name": "tib04.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB04",
+    "TIB2_04",
+    "TIB3_04"
+   ]
+  },
+  {
+   "name": "tib05.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB05",
+    "TIB2_05",
+    "TIB3_05"
+   ]
+  },
+  {
+   "name": "tib06.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB06",
+    "TIB2_06",
+    "TIB3_06"
+   ]
+  },
+  {
+   "name": "tib07.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB07",
+    "TIB2_07",
+    "TIB3_07"
+   ]
+  },
+  {
+   "name": "tib08.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB08",
+    "TIB2_08",
+    "TIB3_08"
+   ]
+  },
+  {
+   "name": "tib09.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB09",
+    "TIB2_09",
+    "TIB3_09"
+   ]
+  },
+  {
+   "name": "tib10.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB10",
+    "TIB2_10",
+    "TIB3_10"
+   ]
+  },
+  {
+   "name": "tib11.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB11",
+    "TIB2_11",
+    "TIB3_11"
+   ]
+  },
+  {
+   "name": "tib12.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB12",
+    "TIB2_12",
+    "TIB3_12"
+   ]
+  },
+  {
+   "name": "tib13.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB13",
+    "TIB2_13",
+    "TIB3_13"
+   ]
+  },
+  {
+   "name": "tib14.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB14",
+    "TIB2_14",
+    "TIB3_14"
+   ]
+  },
+  {
+   "name": "tib15.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB15",
+    "TIB2_15",
+    "TIB3_15"
+   ]
+  },
+  {
+   "name": "tib16.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB16",
+    "TIB2_16",
+    "TIB3_16"
+   ]
+  },
+  {
+   "name": "tib17.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB17",
+    "TIB2_17",
+    "TIB3_17"
+   ]
+  },
+  {
+   "name": "tib18.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB18",
+    "TIB2_18",
+    "TIB3_18"
+   ]
+  },
+  {
+   "name": "tib19.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB19",
+    "TIB2_19",
+    "TIB3_19"
+   ]
+  },
+  {
+   "name": "tib20.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 48,
+   "height": 48,
+   "frames": 24,
+   "image_frames": 12,
+   "shadow_frames": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "foundation": "",
+   "sections": [
+    "TIB20",
+    "TIB2_20",
+    "TIB3_20"
+   ]
+  },
+  {
+   "name": "tibtre01.tem",
+   "mix": "temperat",
+   "kind": "tibtree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 22,
+   "image_frames": 11,
+   "shadow_frames": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TIBTRE01"
+   ]
+  },
+  {
+   "name": "tibtre02.tem",
+   "mix": "temperat",
+   "kind": "tibtree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 22,
+   "image_frames": 11,
+   "shadow_frames": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TIBTRE02"
+   ]
+  },
+  {
+   "name": "tibtre03.tem",
+   "mix": "temperat",
+   "kind": "tibtree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 22,
+   "image_frames": 11,
+   "shadow_frames": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TIBTRE03"
+   ]
+  },
+  {
+   "name": "tree01.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE01"
+   ]
+  },
+  {
+   "name": "tree02.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE02"
+   ]
+  },
+  {
+   "name": "tree03.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE03"
+   ]
+  },
+  {
+   "name": "tree04.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE04"
+   ]
+  },
+  {
+   "name": "tree05.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE05"
+   ]
+  },
+  {
+   "name": "tree06.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE06"
+   ]
+  },
+  {
+   "name": "tree07.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE07"
+   ]
+  },
+  {
+   "name": "tree08.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE08"
+   ]
+  },
+  {
+   "name": "tree09.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE09"
+   ]
+  },
+  {
+   "name": "tree10.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE10"
+   ]
+  },
+  {
+   "name": "tree11.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE11"
+   ]
+  },
+  {
+   "name": "tree12.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE12"
+   ]
+  },
+  {
+   "name": "tree13.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE13"
+   ]
+  },
+  {
+   "name": "tree14.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE14"
+   ]
+  },
+  {
+   "name": "tree15.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE15"
+   ]
+  },
+  {
+   "name": "tree16.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE16"
+   ]
+  },
+  {
+   "name": "tree17.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE17"
+   ]
+  },
+  {
+   "name": "tree18.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE18"
+   ]
+  },
+  {
+   "name": "tree19.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE19"
+   ]
+  },
+  {
+   "name": "tree20.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE20"
+   ]
+  },
+  {
+   "name": "tree21.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE21"
+   ]
+  },
+  {
+   "name": "tree22.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE22"
+   ]
+  },
+  {
+   "name": "tree23.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE23"
+   ]
+  },
+  {
+   "name": "tree24.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE24"
+   ]
+  },
+  {
+   "name": "tree25.tem",
+   "mix": "temperat",
+   "kind": "tree",
+   "pal": "iso",
+   "width": 144,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "1x1",
+   "sections": [
+    "TREE25"
+   ]
+  },
+  {
+   "name": "trock01.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TROCK01"
+   ]
+  },
+  {
+   "name": "trock02.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TROCK02"
+   ]
+  },
+  {
+   "name": "trock03.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TROCK03"
+   ]
+  },
+  {
+   "name": "trock04.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TROCK04"
+   ]
+  },
+  {
+   "name": "trock05.tem",
+   "mix": "temperat",
+   "kind": "rock",
+   "pal": "iso",
+   "width": 96,
+   "height": 96,
+   "frames": 2,
+   "image_frames": 1,
+   "shadow_frames": [
+    1
+   ],
+   "foundation": "",
+   "sections": [
+    "TROCK05"
+   ]
+  },
+  {
+   "name": "veinhole.tem",
+   "mix": "temperat",
+   "kind": "tiberium",
+   "pal": "unit",
+   "width": 144,
+   "height": 144,
+   "frames": 24,
+   "image_frames": 24,
+   "shadow_frames": [],
+   "foundation": "",
+   "sections": [
+    "VEINHOLE"
+   ]
+  }
+ ]
+}
