@@ -1705,7 +1705,7 @@ const App: React.FC = () => {
     }, [images, overlays, threeDObjects, transparencyColor, tolerance, gridType, lastActiveGrid, pushToHistory, selectedImageIds]);
 
     /** Paint by numbers: puts every material's layer into its part of the Theater tiles (world-space soft edges). */
-    const handlePaintByNumbers = useCallback(async (opts?: { softness?: number; roughness?: number }) => {
+    const handlePaintByNumbers = useCallback(async (opts?: { softness?: number; roughness?: number; cliffShading?: number }) => {
         const slots = MATERIAL_SLOTS.map(sl => sl.id)
             .filter(id => theaterMaterials[id] && overlays.some(o => o.id === theaterMaterials[id] && o.src));
         if (slots.length === 0) {
@@ -1717,7 +1717,7 @@ const App: React.FC = () => {
             (selectedImageIds.size === 0 || selectedImageIds.has(img.id))
         );
         if (targets.length === 0) {
-            setError('No Theater tiles with a number map on the canvas yet. Place the Ground + LATs module first.');
+            setError('No Theater tiles with a number map on the canvas yet. Place a module from the Theater panel first.');
             return;
         }
         setIsLoading(`Painting ${targets.length} tiles...`);
@@ -1729,6 +1729,7 @@ const App: React.FC = () => {
             const result = await paintTilesWorld(targets, theaterMaterials, overlays, activeGridNow, {
                 softness: opts?.softness ?? 4,
                 roughness: opts?.roughness ?? 40,
+                shading: { rockwall: (opts?.cliffShading ?? 70) / 100, water: (opts?.cliffShading ?? 70) / 200 },
                 onProgress: (t) => setIsLoading(t),
             });
             setImages(prev => prev.map(img => {

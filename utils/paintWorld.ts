@@ -16,6 +16,7 @@ import type { MaterialSlotId } from './theaterCatalog';
 export interface PaintWorldOptions {
     softness: number;   // edge blend radius in pixels (0 = hard pixel edges)
     roughness: number;  // 0..100, how wobbly the edges are
+    shading?: Partial<Record<MaterialSlotId, number>>; // 0..1: keep the stock light and shadow on that material (cliff faces)
     onProgress?: (text: string) => void;
 }
 
@@ -133,7 +134,7 @@ export async function paintTilesWorld(
     }
 
     // Classes: one per slot that has a layer, plus "keep vanilla" for the rest.
-    type Cls = { slots: number[]; surface: { data: Uint8ClampedArray; ox: number; oy: number; w: number; h: number } | null; seed: number };
+    type Cls = { slots: number[]; surface: { data: Uint8ClampedArray; ox: number; oy: number; w: number; h: number } | null; seed: number; shade: number; meanLum: number };
     const classes: Cls[] = [];
     const keepSlots: number[] = [];
     for (const k of present) {
@@ -148,9 +149,16 @@ export async function paintTilesWorld(
         const ex = Math.min(surf.canvas.width, Math.ceil(bx1 - surf.originX)), ey = Math.min(surf.canvas.height, Math.ceil(by1 - surf.originY));
         if (ex <= sx || ey <= sy) { keepSlots.push(k); continue; }
         const data = surf.canvas.getContext('2d', { willReadFrequently: true })!.getImageData(sx, sy, ex - sx, ey - sy).data;
-        classes.push({ slots: [k], surface: { data, ox: surf.originX + sx, oy: surf.originY + sy, w: ex - sx, h: ey - sy }, seed: k * 7919 + 13 });
+        const shade = Math.max(0, Math.min(1, opts.shading?.[slotIds[k]] ?? 0));
+        let meanLum = 128;
+        if (shade > 0) {
+            let sum = 0, cnt = 0;
+            for (let p = 0; p < N; p++) if (labels[p] === k) { const q = p * 4; sum += origPx[q] * 0.299 + origPx[q + 1] * 0.587 + origPx[q + 2] * 0.114; cnt++; }
+            if (cnt > 0) meanLum = Math.max(8, sum / cnt);
+        }
+        classes.push({ slots: [k], surface: { data, ox: surf.originX + sx, oy: surf.originY + sy, w: ex - sx, h: ey - sy }, seed: k * 7919 + 13, shade, meanLum });
     }
-    if (keepSlots.length) classes.push({ slots: keepSlots, surface: null, seed: 99991 });
+    if (keepSlots.length) classes.push({ slots: keepSlots, surface: null, seed: 99991, shade: 0, meanLum: 128 });
 
     // 4. Soft, rough weights per class, accumulated straight into the colour.
     const r = Math.max(0, Math.round(opts.softness));
@@ -192,7 +200,15 @@ export async function paintTilesWorld(
                     } else {
                         const q = (ly * s.w + lx) * 4;
                         if (s.data[q + 3] < 8) { const q2 = p * 4; cr = origPx[q2]; cg = origPx[q2 + 1]; cb = origPx[q2 + 2]; }
-                        else { cr = s.data[q]; cg = s.data[q + 1]; cb = s.data[q + 2]; }
+                        else {
+                            cr = s.data[q]; cg = s.data[q + 1]; cb = s.data[q + 2];
+                            if (cls.shade > 0) {
+                                const o = p * 4;
+                                const lum = origPx[o] * 0.299 + origPx[o + 1] * 0.587 + origPx[o + 2] * 0.114;
+                                const f = Math.max(0.25, Math.min(2.2, 1 + cls.shade * (lum / cls.meanLum - 1)));
+                                cr = Math.min(255, cr * f); cg = Math.min(255, cg * f); cb = Math.min(255, cb * f);
+                            }
+                        }
                     }
                 } else {
                     const q = p * 4; cr = origPx[q]; cg = origPx[q + 1]; cb = origPx[q + 2];

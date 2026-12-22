@@ -1660,7 +1660,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 canUndoInjection={canUndoInjection}
                 canUndoOriginalColor={canUndoOriginalColor}
                 pickedColor={pickedColor}
-                hasLatMaskTiles={images.some(img => !!img.injectionMaskSrc)}
+                hasLatMaskTiles={images.some(img => !!img.injectionMaskSrc && !img.paintSlots)}
                 onMakeLatMasks={async () => {
                     let made = 0, skipped = 0;
                     const next = await Promise.all(images.map(async img => {

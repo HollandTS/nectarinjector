@@ -20,7 +20,7 @@ interface TheaterPanelProps {
     overlays: ProjectOverlay[];
     materials: TheaterMaterials;
     onChangeMaterials: (next: TheaterMaterials) => void;
-    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number }) => Promise<void>;
+    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number }) => Promise<void>;
     paintTileCount?: number;
     /** Loads the given vanilla files as held tiles (click the canvas to drop them). */
     onPlaceFiles: (variants: TheaterVariant[], label: string, moduleId?: string) => Promise<void>;
@@ -65,6 +65,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const [withCopies, setWithCopies] = React.useState(true);
     const [softness, setSoftness] = React.useState(4);
     const [roughness, setRoughness] = React.useState(40);
+    const [cliffShading, setCliffShading] = React.useState(70);
     const [busy, setBusy] = React.useState<string | null>(null);
     const [thumbPalette, setThumbPalette] = React.useState<PaletteColor[] | null>(palette);
     const [panelSize, setPanelSize] = React.useState({ width: 520, height: 640 });
@@ -230,8 +231,8 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                         <div className="rounded-lg bg-emerald-900/20 border border-emerald-500/30 p-2 space-y-1.5">
                             <div className="text-[11px] font-bold text-emerald-200">Paint by numbers</div>
                             <p className="text-[10px] text-white/60 leading-snug">
-                                Puts every material's layer into its own part of the Theater tiles in one go: LATs get their ground and clear,
-                                solid tiles get theirs. Edges are blended across tile borders, so a transition stays one line from tile to tile.
+                                Puts every material's layer into its own part of the Theater tiles in one go: LATs, shores, roads, cliffs and
+                                waterfalls are split into their materials like Theater Forge does (road paint and foam keep the game's look). Edges are blended across tile borders, so a transition stays one line from tile to tile.
                                 Painting again starts from the vanilla tiles. With tiles selected, only those are painted.
                             </p>
                             <label className="flex items-center gap-2 text-[10px] text-white/60" title="How wide the blend between two materials is, in pixels (0 = hard pixel edge)">
@@ -244,12 +245,17 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 <input type="range" min={0} max={100} value={roughness} onChange={e => setRoughness(Number(e.target.value))} className="flex-1" />
                                 <span className="w-8 text-right tabular-nums">{roughness}</span>
                             </label>
+                            <label className="flex items-center gap-2 text-[10px] text-white/60" title="Rock wall (and a bit of water) keeps the game's light and shadow, so cliff faces stay 3D">
+                                <span className="w-20">Cliff shading</span>
+                                <input type="range" min={0} max={100} value={cliffShading} onChange={e => setCliffShading(Number(e.target.value))} className="flex-1" />
+                                <span className="w-8 text-right tabular-nums">{cliffShading}</span>
+                            </label>
                             <button
                                 disabled={!onPaintByNumbers || paintTileCount === 0 || !!busy}
-                                onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness }); } finally { setBusy(null); } }}
+                                onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness, cliffShading }); } finally { setBusy(null); } }}
                                 className="w-full py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 disabled:opacity-40 text-white text-[10px] font-bold"
                             >
-                                {paintTileCount === 0 ? 'Place the Ground + LATs module first' : `Paint ${paintTileCount} Theater tiles`}
+                                {paintTileCount === 0 ? 'Place a module first' : `Paint ${paintTileCount} Theater tiles`}
                             </button>
                         </div>
                         {MATERIAL_SLOTS.map(slot => {

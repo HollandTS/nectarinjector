@@ -86,7 +86,7 @@ export async function loadStockTilesAsImages(
             rowHeight = 1;
         }
         const latIdx = latIndicesForTmp(parsed, pal);
-        const paint = latIdx ? null : await renderPaintMaskSrc(v.file, parsed).catch(() => null);
+        const paint = latIdx ? null : await renderPaintMaskSrc(v.file, parsed, pal, fetchStockTile).catch(() => null);
         images.push({
             id: `img-${getNextId()}`,
             src: rendered.src,
