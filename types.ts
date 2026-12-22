@@ -400,6 +400,7 @@ export interface ThreeDObject {
   sceneGroupId?: string;
   sceneGroupName?: string;
   sceneGroupMoveTogether?: boolean;
+  terrainDef?: import('./utils/terrain3D').TerrainDef; // procedural://terrain: cell heights of Theater tiles
   name: string;
 }
 

@@ -21,10 +21,12 @@ interface TheaterPanelProps {
     overlays: ProjectOverlay[];
     materials: TheaterMaterials;
     onChangeMaterials: (next: TheaterMaterials) => void;
-    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number }) => Promise<void>;
+    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean }) => Promise<void>;
     paintTileCount?: number;
     images?: CanvasImage[];
     isPlacing?: boolean;
+    onBuild3DCliffs?: (opts?: { wallRun?: number; roughness?: number }) => void;
+    has3DCliffs?: boolean;
     onSetModuleHidden?: (moduleId: string, hidden: boolean) => void;
     onRemoveModule?: (moduleId: string) => void;
     /** Loads the given vanilla files as held tiles (click the canvas to drop them). */
@@ -60,7 +62,7 @@ const StockThumb: React.FC<{ file: string; palette: PaletteColor[] | null }> = (
 };
 
 export const TheaterPanel: React.FC<TheaterPanelProps> = ({
-    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0, images = [], isPlacing = false, onSetModuleHidden, onRemoveModule,
+    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0, images = [], isPlacing = false, onSetModuleHidden, onRemoveModule, onBuild3DCliffs, has3DCliffs = false,
 }) => {
     const [catalog, setCatalog] = React.useState<TheaterCatalog | null>(null);
     const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -87,6 +89,9 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const [roughness, setRoughness] = React.useState(40);
     const [cliffShading, setCliffShading] = React.useState(70);
     const [matModule, setMatModule] = React.useState<string>('all');
+    const [use3DCliffs, setUse3DCliffs] = React.useState(true);
+    const [wallSteep, setWallSteep] = React.useState(78);
+    const [rockRough, setRockRough] = React.useState(50);
     const [busy, setBusy] = React.useState<string | null>(null);
     const [thumbPalette, setThumbPalette] = React.useState<PaletteColor[] | null>(palette);
     const [panelSize, setPanelSize] = React.useState({ width: 520, height: 640 });
@@ -209,6 +214,32 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                                 <p className="text-[10px] text-white/40">
                                                     Uses materials: {mod.slots.map(sl => MATERIAL_SLOTS.find(m => m.id === sl)?.label).join(', ')}
                                                 </p>
+                                            )}
+                                            {mod.id === 'cliffs' && (
+                                                <div className="rounded-lg bg-amber-900/20 border border-amber-500/30 p-2 space-y-1.5">
+                                                    <div className="text-[11px] font-bold text-amber-200">3D cliffs</div>
+                                                    <p className="text-[10px] text-white/60 leading-snug">
+                                                        Builds one 3D rock-and-ground mesh from the heights of the placed cliff tiles, like Theater Forge: the rock wall starts exactly at
+                                                        each cliff's rim, plateaus inside a cliff ring stay high. It gets your Cliff top (or Clear) and Rock wall materials; tune it in the 3D panel.
+                                                        Then Paint with "Rock walls from the 3D cliffs" puts the lit rock into the cliff tiles.
+                                                    </p>
+                                                    <label className="flex items-center gap-2 text-[10px] text-white/60">
+                                                        <span className="w-20">Wall steepness</span>
+                                                        <input type="range" min={0} max={100} value={wallSteep} onChange={e => setWallSteep(Number(e.target.value))} className="flex-1" />
+                                                        <span className="w-6 text-right tabular-nums">{wallSteep}</span>
+                                                    </label>
+                                                    <label className="flex items-center gap-2 text-[10px] text-white/60">
+                                                        <span className="w-20">Rock roughness</span>
+                                                        <input type="range" min={0} max={100} value={rockRough} onChange={e => setRockRough(Number(e.target.value))} className="flex-1" />
+                                                        <span className="w-6 text-right tabular-nums">{rockRough}</span>
+                                                    </label>
+                                                    <button
+                                                        onClick={() => onBuild3DCliffs?.({ wallRun: 0.08 + (1 - wallSteep / 100) * 0.6, roughness: rockRough / 100 })}
+                                                        className="w-full py-1.5 rounded-lg bg-amber-600/80 hover:bg-amber-500 text-white text-[10px] font-bold"
+                                                    >
+                                                        {has3DCliffs ? 'Build the 3D cliffs again' : 'Build 3D cliffs from the placed cliff tiles'}
+                                                    </button>
+                                                </div>
                                             )}
                                             {mod.id === 'ground' && (
                                                 <p className="text-[10px] text-amber-300/90">
@@ -338,12 +369,18 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 <input type="range" min={0} max={100} value={cliffShading} onChange={e => setCliffShading(Number(e.target.value))} className="flex-1" />
                                 <span className="w-8 text-right tabular-nums">{cliffShading}</span>
                             </label>
+                            {has3DCliffs && (
+                                <label className="flex items-center gap-2 text-[10px] text-white/70" title="Rock wall pixels are taken from the 3D cliffs in the 3D view (lit rock) instead of the flat Rock wall layer">
+                                    <input type="checkbox" checked={use3DCliffs} onChange={e => setUse3DCliffs(e.target.checked)} />
+                                    Rock walls from the 3D cliffs
+                                </label>
+                            )}
                             {assignedCount === 0 && paintTileCount > 0 && (
                                 <p className="text-[10px] text-amber-300">Pick a layer for at least one material below first (for example Clear and Green), then press Paint.</p>
                             )}
                             <button
                                 disabled={!onPaintByNumbers || paintTileCount === 0 || assignedCount === 0 || !!busy}
-                                onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness, cliffShading }); } finally { setBusy(null); } }}
+                                onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness, cliffShading, use3DCliffs: has3DCliffs && use3DCliffs }); } finally { setBusy(null); } }}
                                 className="w-full py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 disabled:opacity-40 text-white text-[10px] font-bold"
                             >
                                 {paintTileCount === 0 ? 'Place a module first' : assignedCount === 0 ? 'No materials picked yet' : `Paint ${paintTileCount} Theater tiles`}

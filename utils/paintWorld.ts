@@ -10,6 +10,7 @@ import { GRID_CONFIGS } from '../constants';
 import { getImageDrawPos } from './geoUtils';
 import { loadImage } from './textureInjection';
 import { getFullOverlaySurface } from './overlaySurfaceRenderer';
+import { renderThreeDObjectCrop } from './threeDInjectionUtils';
 import { SLOT_KEY_COLORS } from './paintByNumbers';
 import type { MaterialSlotId } from './theaterCatalog';
 
@@ -17,6 +18,7 @@ export interface PaintWorldOptions {
     softness: number;   // edge blend radius in pixels (0 = hard pixel edges)
     roughness: number;  // 0..100, how wobbly the edges are
     shading?: Partial<Record<MaterialSlotId, number>>; // 0..1: keep the stock light and shadow on that material (cliff faces)
+    threeD?: Partial<Record<MaterialSlotId, string>>; // slot -> 3D target id: that material is taken from the 3D view (3D cliffs)
     onProgress?: (text: string) => void;
 }
 
@@ -161,6 +163,16 @@ export async function paintTilesWorld(
     const classes: Cls[] = [];
     const keepSlots: number[] = [];
     for (const k of present) {
+        const t3d = opts.threeD?.[slotIds[k]];
+        if (t3d) {
+            opts.onProgress?.('Rendering the 3D cliffs...');
+            const crop = await renderThreeDObjectCrop(t3d, Math.round(bx0), Math.round(by0), W, H);
+            if (crop) {
+                const data = crop.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, crop.width, crop.height).data;
+                classes.push({ slots: [k], surface: { data, ox: Math.round(bx0), oy: Math.round(by0), w: crop.width, h: crop.height }, seed: k * 7919 + 13, shade: 0, meanLum: 128 });
+                continue;
+            }
+        }
         const layerId = materials[slotIds[k]];
         const ov = layerId ? overlays.find(o => o.id === layerId) : null;
         if (!ov || !ov.src) { keepSlots.push(k); continue; }

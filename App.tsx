@@ -21,6 +21,8 @@ import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from 
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
 import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule } from './utils/theaterLayout';
 import { paintTilesWorld } from './utils/paintWorld';
+import { buildTerrainDef, terrainPosition, PROCEDURAL_TERRAIN_PREFIX } from './utils/terrain3D';
+import { DEFAULT_CLIFF_SHAPING_SETTINGS } from './utils/threeDCliffPresets';
 import { loadStockTilesAsImages } from './utils/stockTiles';
 import type { TheaterVariant, MaterialSlotId } from './utils/theaterCatalog';
 import { MATERIAL_SLOTS } from './utils/theaterCatalog';
@@ -1705,7 +1707,7 @@ const App: React.FC = () => {
     }, [images, overlays, threeDObjects, transparencyColor, tolerance, gridType, lastActiveGrid, pushToHistory, selectedImageIds]);
 
     /** Paint by numbers: puts every material's layer into its part of the Theater tiles (world-space soft edges). */
-    const handlePaintByNumbers = useCallback(async (opts?: { softness?: number; roughness?: number; cliffShading?: number }) => {
+    const handlePaintByNumbers = useCallback(async (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean }) => {
         const slots = MATERIAL_SLOTS.map(sl => sl.id)
             .filter(id => theaterMaterials[id] && overlays.some(o => o.id === theaterMaterials[id] && o.src));
         if (slots.length === 0) {
@@ -1730,6 +1732,10 @@ const App: React.FC = () => {
                 softness: opts?.softness ?? 4,
                 roughness: opts?.roughness ?? 40,
                 shading: { rockwall: (opts?.cliffShading ?? 70) / 100, water: (opts?.cliffShading ?? 70) / 200 },
+                threeD: (() => {
+                    const terrain = threeDObjects.find(o => o.terrainDef);
+                    return opts?.use3DCliffs && terrain ? { rockwall: makeThreeDTargetId(terrain.id) } : undefined;
+                })(),
                 onProgress: (t) => setIsLoading(t),
             });
             setImages(prev => prev.map(img => {
@@ -1743,6 +1749,47 @@ const App: React.FC = () => {
             setIsLoading(null);
         }
     }, [images, overlays, threeDObjects, theaterMaterials, selectedImageIds, gridType, lastActiveGrid, pushToHistory]);
+
+    /** Builds one 3D rock-and-ground mesh from the heights of the placed cliff tiles (Theater Forge style). */
+    const handleBuild3DCliffs = useCallback((opts?: { wallRun?: number; roughness?: number }) => {
+        const visible = images.filter(i => !i.hidden && i.tmpCells && i.tmpCells.length > 0);
+        const cliffTiles = visible.filter(i => i.theaterModule === 'cliffs');
+        const source = cliffTiles.length > 0 ? cliffTiles : visible.filter(i => (i.tmpCells || []).some(c => (c.height || 0) > 0));
+        const activeGridNow = gridType === 'none' ? lastActiveGrid : gridType;
+        const def = buildTerrainDef(source, activeGridNow, { wallRun: opts?.wallRun, roughness: opts?.roughness, seed: Math.floor(Math.random() * 100000) });
+        if (!def) {
+            setError('Place the Cliffs module first (Theater > Modules > 6. Cliffs), then build the 3D cliffs.');
+            return;
+        }
+        const srcOf = (slot: MaterialSlotId) => {
+            const id = theaterMaterials[slot];
+            const ov = id ? overlays.find(o => o.id === id) : null;
+            return ov?.src && !ov.src.startsWith('3d-obj:') ? ov.src : undefined;
+        };
+        const topSrc = srcOf('clifftop') || srcOf('clear');
+        const wallSrc = srcOf('rockwall');
+        const obj: ThreeDObject = {
+            id: `3d-terrain-${Date.now()}`,
+            glbUrl: PROCEDURAL_TERRAIN_PREFIX,
+            name: 'Theater cliffs (3D)',
+            position: terrainPosition(def),
+            rotation: { x: 0, y: 0, z: 0 },
+            scale: { x: 1, y: 1, z: 1 },
+            terrainDef: def,
+            uvMapping: 'default',
+            ...(topSrc ? { textureUrl: topSrc } : {}),
+            cliffShapingSettings: {
+                ...DEFAULT_CLIFF_SHAPING_SETTINGS,
+                enabled: true,
+                dualTextureEnabled: !!wallSrc,
+                ...(wallSrc ? { wallTextureUrl: wallSrc } : {}),
+                wallTriplanar: true,
+            },
+        };
+        pushToHistory(images, threeDObjects, overlays);
+        setThreeDObjects(prev => [...prev.filter(o => !o.terrainDef), obj]);
+        setShowThreeDObjects(true);
+    }, [images, threeDObjects, overlays, theaterMaterials, gridType, lastActiveGrid, pushToHistory]);
 
     const handleBakeSmartOverlay = useCallback(async (overlayId: string) => {
         const ov = overlays.find(o => o.id === overlayId);
@@ -2234,6 +2281,8 @@ const App: React.FC = () => {
                 materials={theaterMaterials}
                 onPaintByNumbers={handlePaintByNumbers}
                 isPlacing={heldImages.length > 0}
+                onBuild3DCliffs={handleBuild3DCliffs}
+                has3DCliffs={threeDObjects.some(o => !!o.terrainDef)}
                 onSetModuleHidden={(moduleId: string, hidden: boolean) => {
                     setImages(prev => prev.map(img => img.theaterModule === moduleId ? { ...img, hidden } : img));
                     if (hidden) setSelectedImageIds(new Set());

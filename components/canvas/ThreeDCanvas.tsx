@@ -22,6 +22,7 @@ import {
 } from '../../utils/threeDMaterialHelper';
 import { isLinkedGroupId, renderLinkedGroupComposite } from '../../utils/layerLinkUtils';
 import { isProceduralPlaneUrl, createProceduralPlaneGroup } from '../../utils/layerTo3DPlaneUtils';
+import { isProceduralTerrainUrl, createProceduralTerrainGroup } from '../../utils/terrain3D';
 import { applyGeometryDisplacementToModel } from '../../utils/threeDDisplacementHelper';
 import { applyCliffShapingToModel } from '../../utils/threeDCliffSculptHelper';
 import { applySlopeShapingToModel } from '../../utils/threeDSlopeSculptHelper';
@@ -539,7 +540,12 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
 
         objects.forEach(obj => {
             if (!modelsRef.current.has(obj.id)) {
-                if (isProceduralPlaneUrl(obj.glbUrl)) {
+                if (isProceduralTerrainUrl(obj.glbUrl) && obj.terrainDef) {
+                    const wrapper = createProceduralTerrainGroup(obj.id, obj.terrainDef);
+                    scene.add(wrapper);
+                    modelsRef.current.set(obj.id, wrapper);
+                    updateModelProps(wrapper, obj);
+                } else if (isProceduralPlaneUrl(obj.glbUrl)) {
                     const wrapper = createProceduralPlaneGroup(obj.id, obj.glbUrl);
                     scene.add(wrapper);
                     modelsRef.current.set(obj.id, wrapper);
