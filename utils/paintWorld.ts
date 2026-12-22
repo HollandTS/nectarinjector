@@ -17,6 +17,8 @@ import type { MaterialSlotId } from './theaterCatalog';
 export interface PaintWorldOptions {
     softness: number;   // edge blend radius in pixels (0 = hard pixel edges)
     roughness: number;  // 0..100, how wobbly the edges are
+    /** Shoreline look on shore tiles: a beach band (Shore sand material), wet sand and foam. */
+    shore?: { beachWidth: number; beachWobble: number; wetSand: number; foam: number };
     shading?: Partial<Record<MaterialSlotId, number>>; // 0..1: keep the stock light and shadow on that material (cliff faces)
     threeD?: Partial<Record<MaterialSlotId, string>>; // slot -> 3D target id: that material is taken from the 3D view (3D cliffs)
     /** slot -> a 3D plane (lit, with height): its render is repeated over every tile, cell by cell. */
@@ -134,6 +136,7 @@ export async function paintTilesWorld(
     const loaded: { img: CanvasImage; rect: ReturnType<typeof tileRect>; mask: HTMLImageElement; base: HTMLImageElement }[] = [];
     // Flat tiles (all cells one height): their LAT edges may wobble inside the tile. -1 = never warp.
     const flatLevel = new Int8Array(N).fill(-1);
+    const shoreTile = new Uint8Array(N);
     for (let i = 0; i < targets.length; i++) {
         const img = targets[i];
         if (!img.injectionMaskSrc) continue;
@@ -144,6 +147,18 @@ export async function paintTilesWorld(
         mctx.drawImage(mask, r.x - bx0, r.y - by0);
         octx.drawImage(base, r.x - bx0, r.y - by0);
         loaded.push({ img, rect: r, mask, base });
+        if (/^(shore|wslope)/i.test(img.name || '')) {
+            const scv = document.createElement('canvas');
+            scv.width = img.width; scv.height = img.height;
+            const scx = scv.getContext('2d', { willReadFrequently: true })!;
+            scx.drawImage(mask, 0, 0);
+            const sd = scx.getImageData(0, 0, img.width, img.height).data;
+            for (let ty = 0; ty < img.height; ty++) for (let tx = 0; tx < img.width; tx++) {
+                if (sd[(ty * img.width + tx) * 4 + 3] < 128) continue;
+                const wx = r.x - bx0 + tx, wy = r.y - by0 + ty;
+                if (wx >= 0 && wy >= 0 && wx < W && wy < H) shoreTile[wy * W + wx] = 1;
+            }
+        }
         const cells = img.tmpCells || [];
         const flat = cells.length > 0 && cells.every(c => (c.height || 0) === (cells[0].height || 0));
         if (flat) {
@@ -174,6 +189,44 @@ export async function paintTilesWorld(
         for (let k = 0; k < keys.length; k++) {
             const c = keys[k];
             if (Math.abs(c.r - r) + Math.abs(c.g - g) + Math.abs(c.b - b) <= 12) { labels[p] = k; present.add(k); break; }
+        }
+    }
+
+    // 3a. Shorelines: on shore tiles, the land next to the water becomes a beach band (when the
+    // Shore sand material is set), with a wobbly width. Distances are kept for wet sand and foam.
+    const waterK = slotIds.indexOf('water'), clearK = slotIds.indexOf('clear'), beachK = slotIds.indexOf('shoresand');
+    let distToWater: Float32Array | null = null, distToLand: Float32Array | null = null;
+    const sh = opts.shore;
+    if (sh && present.has(waterK)) {
+        const chamfer = (isSource: (p: number) => boolean): Float32Array => {
+            const D = new Float32Array(N).fill(1e6);
+            for (let p = 0; p < N; p++) if (isSource(p)) D[p] = 0;
+            const a = 1, b = Math.SQRT2;
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                const p = y * W + x; let v = D[p];
+                if (x > 0) v = Math.min(v, D[p - 1] + a);
+                if (y > 0) { v = Math.min(v, D[p - W] + a); if (x > 0) v = Math.min(v, D[p - W - 1] + b); if (x < W - 1) v = Math.min(v, D[p - W + 1] + b); }
+                D[p] = v;
+            }
+            for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) {
+                const p = y * W + x; let v = D[p];
+                if (x < W - 1) v = Math.min(v, D[p + 1] + a);
+                if (y < H - 1) { v = Math.min(v, D[p + W] + a); if (x < W - 1) v = Math.min(v, D[p + W + 1] + b); if (x > 0) v = Math.min(v, D[p + W - 1] + b); }
+                D[p] = v;
+            }
+            return D;
+        };
+        distToWater = chamfer(p => labels[p] === waterK);
+        distToLand = chamfer(p => labels[p] >= 0 && labels[p] !== waterK);
+        const beachOn = beachK >= 0 && !!materials.shoresand && sh.beachWidth > 0;
+        if (beachOn) {
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                const p = y * W + x;
+                if (!shoreTile[p] || labels[p] !== clearK) continue;
+                const n = valueNoise(x + bx0, y + by0, 22, 777) * 0.65 + valueNoise(x + bx0, y + by0, 7, 778) * 0.35;
+                const width = sh.beachWidth * (1 + sh.beachWobble * 0.8 * n);
+                if (distToWater[p] <= width) { labels[p] = beachK; present.add(beachK); }
+            }
         }
     }
 
@@ -269,13 +322,46 @@ export async function paintTilesWorld(
         // A material covers every Theater tile, wherever its layer sits: a tiled layer is grown
         // (whole cells only, so its texture lines up with the layer itself) until it covers the
         // whole world box. Before, tiles outside the layer kept their vanilla look.
-        const surf = await getFullOverlaySurface(coverWorldBox({ ...ov, isVisible: true }, gridType, bx0, by0, bx1, by1), gridType, overlays);
+        // The layer is rendered once where it sits (all its own filters, chaos and brushes) and that
+        // block is repeated over every tile: by whole cells for a repeating layer, as a rectangle for
+        // an image layer. Before, the layer was grown to cover everything, which could fail on big
+        // areas and left many tiles with their vanilla look.
+        const surf = await getFullOverlaySurface({ ...ov, isVisible: true }, gridType, overlays);
         if (!surf) { keepSlots.push(k); continue; }
-        // Only read the part of the layer that the world box covers.
-        const sx = Math.max(0, Math.floor(bx0 - surf.originX)), sy = Math.max(0, Math.floor(by0 - surf.originY));
-        const ex = Math.min(surf.canvas.width, Math.ceil(bx1 - surf.originX)), ey = Math.min(surf.canvas.height, Math.ceil(by1 - surf.originY));
-        if (ex <= sx || ey <= sy) { keepSlots.push(k); continue; }
-        const data = surf.canvas.getContext('2d', { willReadFrequently: true })!.getImageData(sx, sy, ex - sx, ey - sy).data;
+        const sw = surf.canvas.width, sh = surf.canvas.height;
+        const sdata = surf.canvas.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, sw, sh).data;
+        const data = new Uint8ClampedArray(N * 4);
+        const isTiled = ov.type !== 'smart';
+        const foot = ((ov.filters?.staticScale as number) || 100) / 100;
+        const tw2 = (cfg.width * foot) / 2, th2 = (cfg.height * foot) / 2;
+        const rx = Math.max(1, Number(ov.repeatX) || 1), ry = Math.max(1, Number(ov.repeatY) || 1);
+        const m = 0.03;
+        let filled = 0;
+        for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) {
+                const p = y * W + x;
+                if (labels[p] !== k) continue;
+                const X = x + bx0, Y = y + by0;
+                let lx: number, ly: number;
+                if (isTiled) {
+                    const u = (X - ov.x) / tw2, v = (Y - ov.y) / th2;
+                    let ic = (v + u) / 2, jc = (v - u) / 2;
+                    ic = ((ic % rx) + rx) % rx; jc = ((jc % ry) + ry) % ry;
+                    ic = Math.min(rx - m, Math.max(m, ic)); jc = Math.min(ry - m, Math.max(m, jc));
+                    lx = Math.round(ov.x + (ic - jc) * tw2 - surf.originX);
+                    ly = Math.round(ov.y + (ic + jc) * th2 - surf.originY);
+                } else {
+                    lx = ((Math.round(X - surf.originX) % sw) + sw) % sw;
+                    ly = ((Math.round(Y - surf.originY) % sh) + sh) % sh;
+                }
+                if (lx < 0 || ly < 0 || lx >= sw || ly >= sh) continue;
+                const q = (ly * sw + lx) * 4;
+                if (sdata[q + 3] < 8) continue;
+                data[p * 4] = sdata[q]; data[p * 4 + 1] = sdata[q + 1]; data[p * 4 + 2] = sdata[q + 2]; data[p * 4 + 3] = sdata[q + 3];
+                filled++;
+            }
+        }
+        if (filled === 0) { keepSlots.push(k); continue; }
         const shade = Math.max(0, Math.min(1, opts.shading?.[slotIds[k]] ?? 0));
         let meanLum = 128;
         if (shade > 0) {
@@ -283,7 +369,7 @@ export async function paintTilesWorld(
             for (let p = 0; p < N; p++) if (labels[p] === k) { const q = p * 4; sum += origPx[q] * 0.299 + origPx[q + 1] * 0.587 + origPx[q + 2] * 0.114; cnt++; }
             if (cnt > 0) meanLum = Math.max(8, sum / cnt);
         }
-        classes.push({ slots: [k], surface: { data, ox: surf.originX + sx, oy: surf.originY + sy, w: ex - sx, h: ey - sy }, seed: k * 7919 + 13, shade, meanLum });
+        classes.push({ slots: [k], surface: { data, ox: bx0, oy: by0, w: W, h: H }, seed: k * 7919 + 13, shade, meanLum });
     }
     if (keepSlots.length) classes.push({ slots: keepSlots, surface: null, seed: 99991, shade: 0, meanLum: 128 });
 
@@ -368,9 +454,22 @@ export async function paintTilesWorld(
                 const p = wy * W + wx;
                 const sw = sumW[p];
                 if (sw <= 1e-6) continue;
-                d[q] = Math.round(accR[p] / sw);
-                d[q + 1] = Math.round(accG[p] / sw);
-                d[q + 2] = Math.round(accB[p] / sw);
+                let cr = accR[p] / sw, cg = accG[p] / sw, cb = accB[p] / sw;
+                if (sh && distToWater && distToLand && shoreTile[p]) {
+                    const X = wx + bx0, Y = wy + by0;
+                    if (labels[p] !== waterK && sh.wetSand > 0 && distToWater[p] < 6) {
+                        const t = (1 - distToWater[p] / 6) * sh.wetSand * 0.45;
+                        cr *= 1 - t; cg *= 1 - t * 0.9; cb *= 1 - t * 0.75;
+                    }
+                    if (labels[p] === waterK && sh.foam > 0 && distToLand[p] < 5) {
+                        const n = valueNoise(X, Y, 4, 881) * 0.6 + valueNoise(X, Y, 11, 882) * 0.4;
+                        const t = Math.max(0, (1 - distToLand[p] / 5) * (0.55 + 0.45 * n)) * sh.foam * 0.85;
+                        cr += (235 - cr) * t; cg += (240 - cg) * t; cb += (245 - cb) * t;
+                    }
+                }
+                d[q] = Math.max(0, Math.min(255, Math.round(cr)));
+                d[q + 1] = Math.max(0, Math.min(255, Math.round(cg)));
+                d[q + 2] = Math.max(0, Math.min(255, Math.round(cb)));
             }
         }
         ctx.putImageData(px, 0, 0);

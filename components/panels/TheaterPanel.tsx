@@ -2,7 +2,8 @@ import React from 'react';
 import DraggableContainer from '../DraggableContainer';
 import { X, ChevronDown, ChevronRight, Layers, Palette, Map as MapIcon } from 'lucide-react';
 import type { ProjectOverlay, CanvasImage, ThreeDObject } from '../../types';
-import { PREVIEW_PAIRS, renderMapPreview } from '../../utils/mapPreview';
+import { PREVIEW_PAIRS, renderMapPreview, renderWaterPreview } from '../../utils/mapPreview';
+import { loadLayoutTemplate } from '../../utils/theaterLayout';
 import type { PaletteColor } from '../../utils/westwoodPaletteParser';
 import { loadDefaultPalette } from '../../utils/westwoodPaletteParser';
 import {
@@ -21,7 +22,7 @@ interface TheaterPanelProps {
     overlays: ProjectOverlay[];
     materials: TheaterMaterials;
     onChangeMaterials: (next: TheaterMaterials) => void;
-    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean }) => Promise<void>;
+    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean; shore?: { beachWidth: number; beachWobble: number; wetSand: number; foam: number } }) => Promise<void>;
     paintTileCount?: number;
     selectedPaintCount?: number;
     images?: CanvasImage[];
@@ -70,6 +71,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const [loadError, setLoadError] = React.useState<string | null>(null);
     const [tab, setTab] = React.useState<'modules' | 'materials' | 'preview'>('modules');
     const [pvPair, setPvPair] = React.useState('green');
+    const [pvMode, setPvMode] = React.useState<'ground' | 'water'>('ground');
     const [pvSize, setPvSize] = React.useState(20);
     const [pvFill, setPvFill] = React.useState(45);
     const [pvSeed, setPvSeed] = React.useState(1);
@@ -78,12 +80,14 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const makePreview = React.useCallback(async (seed: number) => {
         setPvBusy(true);
         try {
-            const res = await renderMapPreview(images, pvPair, pvSize, pvFill / 100, seed);
+            const res = pvMode === 'water'
+                ? await renderWaterPreview(images, (await loadLayoutTemplate('water').catch(() => ({}))) as any, seed)
+                : await renderMapPreview(images, pvPair, pvSize, pvFill / 100, seed);
             setPvResult({ src: res.canvas.toDataURL('image/png'), missing: res.missing, placed: res.placed });
         } finally {
             setPvBusy(false);
         }
-    }, [images, pvPair, pvSize, pvFill]);
+    }, [images, pvPair, pvSize, pvFill, pvMode]);
     const [pvRepaint, setPvRepaint] = React.useState(false);
     React.useEffect(() => {
         if (!pvRepaint) return;
@@ -97,6 +101,12 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const [softness, setSoftness] = React.useState(2);
     const [roughness, setRoughness] = React.useState(60);
     const [cliffShading, setCliffShading] = React.useState(70);
+    const [beachWidth, setBeachWidth] = React.useState(6);
+    const [beachWobble, setBeachWobble] = React.useState(60);
+    const [wetSand, setWetSand] = React.useState(50);
+    const [foam, setFoam] = React.useState(50);
+    const shoreOpts = { beachWidth, beachWobble: beachWobble / 100, wetSand: wetSand / 100, foam: foam / 100 };
+    const hasShoreTiles = images.some(i => /^(shore|wslope)/i.test(i.name || ''));
     const [matModule, setMatModule] = React.useState<string>('all');
     const [use3DCliffs, setUse3DCliffs] = React.useState(true);
     const [wallSteep, setWallSteep] = React.useState(78);
@@ -319,7 +329,22 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                             A random little map made from the tiles on your canvas, with the game's LAT rule (each LAT goes where its sides touch clear),
                             and the random copies mixed in. Use it to check that your painted LATs, ground and clear fit together and don't repeat too much.
                         </p>
-                        <div className="grid grid-cols-2 gap-2 text-[10px] text-white/70">
+                        <div className="grid grid-cols-2 gap-1">
+                            <button onClick={() => setPvMode('ground')} className={`text-[10px] py-1 rounded ${pvMode === 'ground' ? 'bg-sky-700 text-white' : 'bg-white/5 text-white/50'}`}>Ground + LATs</button>
+                            <button onClick={() => setPvMode('water')} className={`text-[10px] py-1 rounded ${pvMode === 'water' ? 'bg-sky-700 text-white' : 'bg-white/5 text-white/50'}`}>Water and shores</button>
+                        </div>
+                        {pvMode === 'water' && (
+                            <p className="text-[10px] text-white/50 leading-snug">
+                                Your shore pieces in Theater Forge's shore layout, with water filled in on their water side and clear land on the other side. Needs the Water module (shores and water) and clear tiles on the canvas.
+                            </p>
+                        )}
+                        {pvMode === 'water' && (
+                            <div className="flex gap-1">
+                                <button disabled={pvBusy} onClick={() => makePreview(pvSeed)} className="flex-1 py-1.5 rounded-lg bg-sky-600/80 hover:bg-sky-500 disabled:opacity-40 text-white text-[10px] font-bold">Make map</button>
+                                <button disabled={pvBusy} onClick={() => { const s2 = pvSeed + 1; setPvSeed(s2); makePreview(s2); }} className="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white text-[10px]">Mix the water tiles</button>
+                            </div>
+                        )}
+                        <div className={`grid grid-cols-2 gap-2 text-[10px] text-white/70 ${pvMode === 'water' ? 'hidden' : ''}`}>
                             <label className="flex flex-col gap-1">Ground
                                 <select value={pvPair} onChange={e => setPvPair(e.target.value)} className="bg-black/40 border border-white/10 rounded px-1 py-1 text-white">
                                     {PREVIEW_PAIRS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
@@ -352,7 +377,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 disabled={!onPaintByNumbers || paintTileCount === 0 || assignedCount === 0 || !!busy || pvBusy}
                                 onClick={async () => {
                                     setBusy('paint');
-                                    try { setPvRepaint(true); await onPaintByNumbers?.({ softness, roughness, cliffShading, use3DCliffs: has3DCliffs && use3DCliffs }); }
+                                    try { setPvRepaint(true); await onPaintByNumbers?.({ softness, roughness, cliffShading, use3DCliffs: has3DCliffs && use3DCliffs, shore: shoreOpts }); }
                                     finally { setBusy(null); }
                                 }}
                                 className="w-full py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 disabled:opacity-40 text-white text-[10px] font-bold"
@@ -404,6 +429,24 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 <input type="range" min={0} max={100} value={cliffShading} onChange={e => setCliffShading(Number(e.target.value))} className="flex-1" />
                                 <span className="w-8 text-right tabular-nums">{cliffShading}</span>
                             </label>
+                            {hasShoreTiles && (
+                                <div className="rounded-md bg-sky-900/20 border border-sky-500/20 p-1.5 space-y-1">
+                                    <div className="text-[10px] font-bold text-sky-200">Shorelines (shore tiles)</div>
+                                    {([
+                                        ['Beach width', beachWidth, setBeachWidth, 0, 20, 'px', 'Land next to the water becomes a beach of the Shore sand material (0 = no beach)'],
+                                        ['Beach wobble', beachWobble, setBeachWobble, 0, 100, '', 'How much the beach width changes along the coast'],
+                                        ['Wet sand', wetSand, setWetSand, 0, 100, '', 'Darker wet band right at the water'],
+                                        ['Foam', foam, setFoam, 0, 100, '', 'Light broken foam line on the water at the coast'],
+                                    ] as const).map(([label, val, setter, mn, mx, unit, tip]) => (
+                                        <label key={label} className="flex items-center gap-2 text-[10px] text-white/60" title={tip}>
+                                            <span className="w-20">{label}</span>
+                                            <input type="range" min={mn} max={mx} value={val} onChange={e => (setter as (n: number) => void)(Number(e.target.value))} className="flex-1" />
+                                            <span className="w-8 text-right tabular-nums">{val}{unit}</span>
+                                        </label>
+                                    ))}
+                                    {!materials.shoresand && <p className="text-[9px] text-amber-300/80">Pick a Shore sand material to get the beach band.</p>}
+                                </div>
+                            )}
                             {has3DCliffs && (
                                 <label className="flex items-center gap-2 text-[10px] text-white/70" title="Rock wall pixels are taken from the 3D cliffs in the 3D view (lit rock) instead of the flat Rock wall layer">
                                     <input type="checkbox" checked={use3DCliffs} onChange={e => setUse3DCliffs(e.target.checked)} />
@@ -415,7 +458,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                             )}
                             <button
                                 disabled={!onPaintByNumbers || paintTileCount === 0 || assignedCount === 0 || !!busy}
-                                onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness, cliffShading, use3DCliffs: has3DCliffs && use3DCliffs }); } finally { setBusy(null); } }}
+                                onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness, cliffShading, use3DCliffs: has3DCliffs && use3DCliffs, shore: shoreOpts }); } finally { setBusy(null); } }}
                                 className="w-full py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 disabled:opacity-40 text-white text-[10px] font-bold"
                             >
                                 {paintTileCount === 0 ? 'Place a module first' : assignedCount === 0 ? 'No materials picked yet' : selectedPaintCount > 0 ? `Paint the ${selectedPaintCount} selected tiles (of ${paintTileCount})` : `Paint all ${paintTileCount} Theater tiles`}

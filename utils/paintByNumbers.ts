@@ -66,14 +66,14 @@ const LAT_PREFIX: Record<string, MaterialSlotId> = {
 const LAT_BASE: Record<string, MaterialSlotId> = { slat: 'water' };
 
 /** Colour classes Theater Forge measures in the stock pictures, and the slot each one paints with. */
-export type PaintClass = 'clear' | 'water' | 'droad' | 'asphalt' | 'rock' | 'crys' | 'pvclr' | 'swamp';
+export type PaintClass = 'clear' | 'water' | 'droad' | 'asphalt' | 'rock' | 'crys' | 'pvclr' | 'swamp' | 'beach';
 export const CLASS_SLOT: Record<PaintClass, MaterialSlotId> = {
-    clear: 'clear', water: 'water', droad: 'dirtroad', asphalt: 'pavedroad', rock: 'rockwall', crys: 'crystal', pvclr: 'pave', swamp: 'swamp',
+    clear: 'clear', water: 'water', droad: 'dirtroad', asphalt: 'pavedroad', rock: 'rockwall', crys: 'crystal', pvclr: 'pave', swamp: 'swamp', beach: 'shoresand',
 };
 
 /** Sets whose stock pictures are split into colour classes (from Theater Forge's stencil rules). */
 const STENCIL_SETS: Record<string, PaintClass[]> = {
-    shore: ['clear', 'water'],
+    shore: ['clear', 'beach', 'water'],
     wslope: ['clear', 'water'],
     'w-a-': ['clear', 'rock', 'water'], 'w-b-': ['clear', 'rock', 'water'], 'w-c-': ['clear', 'rock', 'water'], 'w-d-': ['clear', 'rock', 'water'],
     droads: ['clear', 'droad'], droadc: ['clear', 'droad'], droadj: ['clear', 'droad'], drslpe: ['clear', 'droad'],
@@ -181,6 +181,7 @@ const CLASS_REFS: Record<PaintClass, { files: string[]; extra: boolean }> = {
     rock: { files: ['cliff01', 'cliff02', 'cliff03', 'cliff04', 'cliff05', 'cliff06', 'cliff07', 'cliff08', 'cliff09', 'cliff10'], extra: true },
     crys: { files: ['crys01', 'crys01a', 'crys01b', 'crys01c', 'crys01d', 'crys01e', 'crys01f', 'crys01g'], extra: false },
     pvclr: { files: ['pvclr01', 'pvclr01a', 'pvclr01b', 'pvclr01c', 'pvclr01d', 'pvclr01e', 'pvclr01f', 'pvclr01g'], extra: false },
+    beach: { files: ['sandy01', 'sandy01a', 'sandy01b', 'sandy01c', 'sandy01d', 'sandy01e', 'sandy01f', 'sandy01g'], extra: false },
     swamp: { files: ['swamp01', 'swamp01a', 'swamp01b', 'swamp01c', 'swamp02', 'swamp03', 'swamp04', 'swamp05'], extra: false },
 };
 
