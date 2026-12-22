@@ -37,6 +37,7 @@ import { ThreeDGizmoOverlay } from './ThreeDGizmoOverlay';
 import { getThreeDCanvasZIndex, getThreeDDefaultStackOrder } from '../../utils/sceneOrderHelper';
 import { computeNextThreeDObjectScale, applyMouseDeltaToThreeDModel } from '../../utils/threeDTransformHelper';
 import { applyModelSubdivision } from '../../utils/threeDSubdivisionHelper';
+import { computeSceneRenderSignature } from '../../utils/threeDRenderSignature';
 
 interface ThreeDCanvasProps {
     width: number;
@@ -87,6 +88,11 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
 
     const [isSceneReady, setIsSceneReady] = useState(false);
     const animationFrameRef = useRef<number | null>(null);
+    const isVisibleRef = useRef<boolean>(isVisible);
+    isVisibleRef.current = isVisible;
+    // Draw at full rate for a short time after objects/overlays change, so async texture loads,
+    // displacement and scatter rebuilds show up without a constant render loop.
+    const renderDirtyUntilRef = useRef<number>(0);
 
     const selectionHelpersRef = useRef<Map<string, THREE.BoxHelper>>(new Map());
     const objectsRef = useRef(objects);
@@ -406,7 +412,10 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.setClearColor(0x000000, 0);
         renderer.setSize(fullWidth, fullHeight);
-        renderer.setPixelRatio(window.devicePixelRatio);
+        // Fixed pixel ratio 1: the 3D canvas then matches the tile canvas pixel for pixel, so baked
+        // tiles are the same on every PC (no uneven nearest-neighbour resample) and the GPU draws
+        // far fewer pixels on high-DPI screens.
+        renderer.setPixelRatio(1);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.domElement.style.position = 'absolute';
         renderer.domElement.style.top = '0';
@@ -442,26 +451,63 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
         controls.addEventListener('start', onStart);
         controls.addEventListener('end', onEnd);
 
+        // Cool GPU mode: the loop only draws a frame when something changed (scene, camera,
+        // transform, or a recent objects/overlays update). When nothing changes it draws at most
+        // once per second, and never while the 3D view is hidden. Captures for baking render
+        // on their own (threeDSceneCaptureHelper), so they do not depend on this loop.
+        let lastSignature = '';
+        let lastRenderAt = 0;
+        const IDLE_REFRESH_MS = 1000;
         const animate = () => {
             if (!rendererRef.current || !sceneRef.current || !cameraRef.current) return;
             animationFrameRef.current = requestAnimationFrame(animate);
+
+            if (!isVisibleRef.current) {
+                // Hidden: draw nothing, but draw once as soon as it is shown again.
+                lastSignature = '';
+                return;
+            }
             
             selectionHelpersRef.current.forEach((helper) => {
                 helper.update();
             });
 
+            let cameraMoving = false;
             // Disable camera reset if we are in a transform mode
             if (!isInteracting && !transformModeRef.current) {
-                cameraRef.current.position.lerp(initialPosition, 0.05);
-                controlsRef.current?.target.lerp(initialTarget, 0.05);
+                const cam = cameraRef.current;
+                const target = controlsRef.current?.target;
+                const camDist = cam.position.distanceToSquared(initialPosition);
+                const targetDist = target ? target.distanceToSquared(initialTarget) : 0;
+                if (camDist > 1e-6 || targetDist > 1e-6) {
+                    cam.position.lerp(initialPosition, 0.05);
+                    target?.lerp(initialTarget, 0.05);
+                    cameraMoving = true;
+                } else if (camDist > 0 || targetDist > 0) {
+                    cam.position.copy(initialPosition);
+                    target?.copy(initialTarget);
+                    cameraMoving = true;
+                }
+            } else {
+                cameraMoving = true;
             }
 
             // Disable controls if we are transforming
             if (controlsRef.current) {
                 controlsRef.current.enabled = !transformModeRef.current;
-                controlsRef.current.update();
+                if (controlsRef.current.update()) cameraMoving = true;
             }
 
+            const now = performance.now();
+            const signature = computeSceneRenderSignature(sceneRef.current, cameraRef.current);
+            const changed = signature !== lastSignature;
+            const recentlyDirty = now < renderDirtyUntilRef.current;
+            const idleRefresh = now - lastRenderAt > IDLE_REFRESH_MS;
+            if (!changed && !cameraMoving && !recentlyDirty && !transformModeRef.current && !idleRefresh) {
+                return;
+            }
+            lastSignature = signature;
+            lastRenderAt = now;
             rendererRef.current.render(sceneRef.current, cameraRef.current);
         };
         animate();
@@ -484,6 +530,7 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
     useEffect(() => {
         const scene = sceneRef.current;
         if (!scene || !isSceneReady) return;
+        renderDirtyUntilRef.current = performance.now() + 2000;
 
         const loader = new GLTFLoader();
 

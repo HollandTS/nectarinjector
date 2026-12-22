@@ -97,6 +97,22 @@ function evalCurve(t: number, curve: SeamlessBlendCurve): number {
     return 0.5 - 0.5 * Math.cos(c * Math.PI);
 }
 
+function smoothstep01(edge0: number, edge1: number, x: number): number {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+}
+
+/**
+ * Blend weight toward the shared seam value. Strength sets how far into the band the blend
+ * reaches; the last 20% of the band next to the edge always locks fully (weight 1), so the
+ * two sides of every seam end on the same colour at any strength.
+ */
+function seamEdgeWeight(rawT: number, curve: SeamlessBlendCurve, strength: number): number {
+    const soft = evalCurve(rawT, curve) * strength;
+    const lock = smoothstep01(0.8, 1, rawT);
+    return Math.max(soft, lock);
+}
+
 /**
  * Converts a local diamond pixel (lx, ly) inside a (cx, cy) OpenTS diamond
  * into normalized isometric UV coordinates (u, v) in [0, 1] x [0, 1],
@@ -565,7 +581,7 @@ export async function processSeamlessIsotiles(
                         const distU = Math.min(u, 1 - u);
                         if (distU < bandUV) {
                             const rawT = 1 - distU / bandUV;
-                            const wU = 0.5 * evalCurve(rawT, settings.blendCurve) * strength;
+                            const wU = seamEdgeWeight(rawT, settings.blendCurve, strength);
 
                             const isNW = u < 0.5;
                             const oppRegion =
@@ -579,9 +595,13 @@ export async function processSeamlessIsotiles(
                                 let sampleU: number;
                                 const sampleV = v;
                                 if (settings.mode === 'mirror_blend') {
-                                    sampleU = isNW ? 1 - u - 0.02 : 1 - u + 0.02;
+                                    // Small mirror offset inside the band, none at the edge itself,
+                                    // so both sides sample the same point where they touch.
+                                    const off = 0.02 * (1 - rawT);
+                                    sampleU = isNW ? 1 - u - off : 1 - u + off;
                                 } else if (settings.mode === 'harmonic_bridge') {
-                                    sampleU = isNW ? 1 - u * 0.5 : 0.5 - (1 - u) * 0.5;
+                                    // Symmetric: NW edge (u=0) reads u'=1, SE edge (u=1) reads u'=0.
+                                    sampleU = isNW ? 1 - u * 0.5 : (1 - u) * 0.5;
                                 } else {
                                     sampleU = 1 - u;
                                 }
@@ -592,12 +612,15 @@ export async function processSeamlessIsotiles(
                                 const oppGrainG = oppPx.g - oppLow.g;
                                 const oppGrainB = oppPx.b - oppLow.b;
 
-                                const blendedR =
-                                    oppLow.r + grainR * detailKeep + oppGrainR * (1 - detailKeep) * 0.5;
-                                const blendedG =
-                                    oppLow.g + grainG * detailKeep + oppGrainG * (1 - detailKeep) * 0.5;
-                                const blendedB =
-                                    oppLow.b + grainB * detailKeep + oppGrainB * (1 - detailKeep) * 0.5;
+                                // Meet in the middle: both sides of the seam move to the same
+                                // value (average of the two low-pass colours and the two grains),
+                                // so at the edge they match 100%. Own grain is kept inside the band
+                                // and fades out only in the last part next to the edge.
+                                const ownLow = sampleLocalLowPass(reg, lx, ly);
+                                const dkEff = detailKeep * (1 - smoothstep01(0.7, 1, rawT));
+                                const blendedR = (ownLow.r + oppLow.r) * 0.5 + grainR * dkEff + (grainR + oppGrainR) * 0.5 * (1 - dkEff);
+                                const blendedG = (ownLow.g + oppLow.g) * 0.5 + grainG * dkEff + (grainG + oppGrainG) * 0.5 * (1 - dkEff);
+                                const blendedB = (ownLow.b + oppLow.b) * 0.5 + grainB * dkEff + (grainB + oppGrainB) * 0.5 * (1 - dkEff);
 
                                 targetR = targetR * (1 - wU) + blendedR * wU;
                                 targetG = targetG * (1 - wU) + blendedG * wU;
@@ -610,7 +633,7 @@ export async function processSeamlessIsotiles(
                         const distV = Math.min(v, 1 - v);
                         if (distV < bandUV) {
                             const rawT = 1 - distV / bandUV;
-                            const wV = 0.5 * evalCurve(rawT, settings.blendCurve) * strength;
+                            const wV = seamEdgeWeight(rawT, settings.blendCurve, strength);
 
                             const isNE = v < 0.5;
                             const oppRegion =
@@ -624,9 +647,10 @@ export async function processSeamlessIsotiles(
                                 const sampleU = u;
                                 let sampleV: number;
                                 if (settings.mode === 'mirror_blend') {
-                                    sampleV = isNE ? 1 - v - 0.02 : 1 - v + 0.02;
+                                    const off = 0.02 * (1 - rawT);
+                                    sampleV = isNE ? 1 - v - off : 1 - v + off;
                                 } else if (settings.mode === 'harmonic_bridge') {
-                                    sampleV = isNE ? 1 - v * 0.5 : 0.5 - (1 - v) * 0.5;
+                                    sampleV = isNE ? 1 - v * 0.5 : (1 - v) * 0.5;
                                 } else {
                                     sampleV = 1 - v;
                                 }
@@ -637,12 +661,15 @@ export async function processSeamlessIsotiles(
                                 const oppGrainG = oppPx.g - oppLow.g;
                                 const oppGrainB = oppPx.b - oppLow.b;
 
-                                const blendedR =
-                                    oppLow.r + grainR * detailKeep + oppGrainR * (1 - detailKeep) * 0.5;
-                                const blendedG =
-                                    oppLow.g + grainG * detailKeep + oppGrainG * (1 - detailKeep) * 0.5;
-                                const blendedB =
-                                    oppLow.b + grainB * detailKeep + oppGrainB * (1 - detailKeep) * 0.5;
+                                // Meet in the middle: both sides of the seam move to the same
+                                // value (average of the two low-pass colours and the two grains),
+                                // so at the edge they match 100%. Own grain is kept inside the band
+                                // and fades out only in the last part next to the edge.
+                                const ownLow = sampleLocalLowPass(reg, lx, ly);
+                                const dkEff = detailKeep * (1 - smoothstep01(0.7, 1, rawT));
+                                const blendedR = (ownLow.r + oppLow.r) * 0.5 + grainR * dkEff + (grainR + oppGrainR) * 0.5 * (1 - dkEff);
+                                const blendedG = (ownLow.g + oppLow.g) * 0.5 + grainG * dkEff + (grainG + oppGrainG) * 0.5 * (1 - dkEff);
+                                const blendedB = (ownLow.b + oppLow.b) * 0.5 + grainB * dkEff + (grainB + oppGrainB) * 0.5 * (1 - dkEff);
 
                                 targetR = targetR * (1 - wV) + blendedR * wV;
                                 targetG = targetG * (1 - wV) + blendedG * wV;

@@ -1,5 +1,6 @@
 import { CanvasImage, GridType, ActiveGridType } from '../types';
 import { parseTmpFile, renderTmpToPng, getTmpMinOffsets, PaletteColor, loadDefaultPalette, isValidWwTmp } from '../utils/westwoodTmpParser';
+import { renderLatMaskSrc } from '../utils/latMaskHelper';
 
 export type LatOption =
     | 'clear'
@@ -109,6 +110,7 @@ export async function loadLatsIntoImages(
         const buffer = await fetchLatFileBuffer(folder, fileName);
         const parsedTmp = parseTmpFile(buffer);
         const rendered = renderTmpToPng(parsedTmp, effectivePalette);
+        const injectionMaskSrc = renderLatMaskSrc(parsedTmp, effectivePalette);
         const offsets = getTmpMinOffsets(parsedTmp);
         const renamedName = getRenamedFileName(fileName, option);
 
@@ -135,6 +137,7 @@ export async function loadLatsIntoImages(
             tmpRows: offsets.rows,
             tmpCells: offsets.cells,
             isIsotile: true,
+            injectionMaskSrc,
         };
 
         return { index, img };

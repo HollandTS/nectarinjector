@@ -31,6 +31,12 @@ export interface CanvasImage {
   sceneGroupId?: string;
   sceneGroupName?: string;
   sceneGroupMoveTogether?: boolean;
+  /**
+   * Hidden palette-independent mask used by texture injection (LAT templates): index 96 is
+   * always pure green, index 127 always magenta. The bake and the injection eyedropper read
+   * this instead of the visible tile, so injection works with any palette and can be redone.
+   */
+  injectionMaskSrc?: string;
 }
 
 export interface RgbaColor {

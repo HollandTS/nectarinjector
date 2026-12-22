@@ -45,7 +45,8 @@ export const sampleColorsFromLasso = async (
 
         // Check bounding box intersection with tile
         if (drawX < maxX && drawX + image.width > minX && drawY < maxY && drawY + image.height > minY) {
-            const img = await loadImage(image.src);
+            // LAT tiles: read the fixed mask so picked colours work with any palette.
+            const img = (image.injectionMaskSrc ? await loadImage(image.injectionMaskSrc) : null) || await loadImage(image.src);
             if (!img) continue;
 
             const canvas = document.createElement('canvas');

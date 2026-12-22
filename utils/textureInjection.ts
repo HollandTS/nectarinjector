@@ -1,5 +1,6 @@
 
 import type { CanvasImage, ProjectOverlay, RgbaColor, GridType } from '../types';
+import { drawWrapPaddedSquare } from './wrapPaddedSource';
 import { GRID_CONFIGS } from '../constants';
 import { isoToScreen, getImageDrawPos } from './geoUtils';
 import { colorDistance } from './colorUtils';
@@ -252,14 +253,28 @@ export const renderOverlayToCanvas = (
                 const sy = finalBorderCut >= 1 ? (tileSource.height - sHeight) / 2 : 0;
 
                 if (f.tileType === 'flat') {
-                    // Use exact 2:1 ratio for isometric unless padding is requested
-                    const pad = 1.01; // Minimal padding to prevent gaps
-                    tempCtx.scale(pad * currentIndividualZoom, (pad / 2) * currentIndividualZoom);
-                    tempCtx.rotate(45 * Math.PI / 180);
-                    tempCtx.rotate(f.rotation * Math.PI / 180);
-                    applyBakeShuffle(tempCtx, f, row, col, ov.repeatX);
-                    if (f.flipH) tempCtx.scale(-1, 1); if (f.flipV) tempCtx.scale(1, -1);
-                    tempCtx.drawImage(tileSource, sx, sy, sWidth, sHeight, -drawSqSize / 2, -drawSqSize / 2, drawSqSize, drawSqSize);
+                    // Exact-size repeats with a wrap-around border (no gaps, no stretching) when the
+                    // texture is drawn whole at 100% zoom. Other cases keep the old 1% padding.
+                    const useWrap = !isRa2Tiled && finalBorderCut === 1 && Math.abs(currentIndividualZoom - 1) < 1e-6;
+                    if (useWrap) {
+                        const exactSq = tileW / Math.SQRT2; // diamond width == tile width exactly
+                        tempCtx.scale(1, 0.5);
+                        tempCtx.rotate(45 * Math.PI / 180);
+                        tempCtx.rotate(f.rotation * Math.PI / 180);
+                        applyBakeShuffle(tempCtx, f, row, col, ov.repeatX);
+                        if (f.flipH) tempCtx.scale(-1, 1); if (f.flipV) tempCtx.scale(1, -1);
+                        if (!drawWrapPaddedSquare(tempCtx, tileSource, exactSq)) {
+                            tempCtx.drawImage(tileSource, -exactSq / 2, -exactSq / 2, exactSq, exactSq);
+                        }
+                    } else {
+                        const pad = 1.01; // Minimal padding to prevent gaps
+                        tempCtx.scale(pad * currentIndividualZoom, (pad / 2) * currentIndividualZoom);
+                        tempCtx.rotate(45 * Math.PI / 180);
+                        tempCtx.rotate(f.rotation * Math.PI / 180);
+                        applyBakeShuffle(tempCtx, f, row, col, ov.repeatX);
+                        if (f.flipH) tempCtx.scale(-1, 1); if (f.flipV) tempCtx.scale(1, -1);
+                        tempCtx.drawImage(tileSource, sx, sy, sWidth, sHeight, -drawSqSize / 2, -drawSqSize / 2, drawSqSize, drawSqSize);
+                    }
                 } else if (f.tileType === 'slope_se') {
                     tempCtx.translate(4.32 * footprint * pixelScale, -8.50 * footprint * pixelScale);
                     tempCtx.scale(1.01, 1.00); // Refined scaling
@@ -656,11 +671,13 @@ export const bakeOverlaysToTile = async (
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(currentVisualImg, 0, 0);
 
-        // Get mask reference data from CURRENT visual source
+        // Get mask reference data from CURRENT visual source, or from the tile's fixed LAT mask
+        // (palette independent and never changed by a bake, so injection can be redone).
         refCanvas = getCanvas(image.width, image.height);
         const refCtx = refCanvas.getContext('2d', { willReadFrequently: true })!;
         refCtx.imageSmoothingEnabled = false;
-        refCtx.drawImage(currentVisualImg, 0, 0);
+        const latMaskImg = image.injectionMaskSrc ? await loadImage(image.injectionMaskSrc) : null;
+        refCtx.drawImage(latMaskImg && latMaskImg.width === image.width && latMaskImg.height === image.height ? latMaskImg : currentVisualImg, 0, 0);
 
         // Apply transparency key for PNG tiles
         if (localTransparencyColor && !image.tmpBuffer) {

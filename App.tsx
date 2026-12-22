@@ -17,8 +17,10 @@ import { colorDistance, rgbToHsl, hslToRgb } from './utils/colorUtils';
 import { applyContourEffect, applySharpen, applyPixelNoise, applyPixelFilters, applyOriginalColorAdjustment } from './utils/imageEffects';
 import { bakeOverlaysToTile, clearImageCache, loadImage, renderOverlayToCanvas } from './utils/textureInjection';
 import { saveProject, loadProject, ProjectData } from './src/services/projectService';
+import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
 import JSZip from 'jszip';
 import { loadDefaultPalette, parsePalFile, parseTmpFile, renderTmpToPng, isValidWwTmp, isValidWwPal, PaletteColor as WwPaletteColor, getTmpMinOffsets, updateTmpFileFromCanvas } from './utils/westwoodTmpParser';
+import { isLatTemplateTmp, renderLatMaskSrc } from './utils/latMaskHelper';
 import { TmpParser } from './utils/formats';
 import { detectGridTypeForTmp, detectGridTypeForWidth } from './utils/opentsUtils';
 import { useLatHandler } from './utils/useLatHandler';
@@ -393,8 +395,10 @@ const App: React.FC = () => {
                             setTransparencyColor({ r: 0, g: 0, b: 0, a: 0 });
                             
                             const offsets = getTmpMinOffsets(parsedTmp);
+                            const injectionMaskSrc = isLatTemplateTmp(parsedTmp) ? renderLatMaskSrc(parsedTmp, currentPalette) : undefined;
                             newImages.push({
                                 id: `img-${nextId.current++}`,
+                                injectionMaskSrc,
                                 src: rendered.src,
                                 originalSrc: rendered.src,
                                 name: file.name,
@@ -1144,6 +1148,96 @@ const App: React.FC = () => {
         }));
       } catch (e: any) { setError(e.message); }
       finally { setIsLoading(null); }
+    };
+
+    // ---- Autosave (browser storage) ----
+    const AUTOSAVE_INTERVAL_MS = 2 * 60 * 1000;
+    const AUTOSAVE_QUIET_MS = 8 * 1000;
+    const autosaveChangeCount = useRef(0);
+    const autosaveSavedCount = useRef(0);
+    const autosaveLastChangeAt = useRef(0);
+    const autosaveBusy = useRef(false);
+    const autosaveLastSavedAt = useRef(0);
+    const autosaveReady = useRef(false); // no autosave until the restore question is answered
+    const [autosaveOffer, setAutosaveOffer] = useState<AutosaveRecord | null>(null);
+    const [lastAutosaveAt, setLastAutosaveAt] = useState<number | null>(null);
+    const autosaveStateRef = useRef({ images, overlays, threeDObjects, gridType, lastActiveGrid, transparencyColor, tolerance, zoom, overlayOpacity, overlayLayer, activePalette, stamps, templateName, isLoading });
+    autosaveStateRef.current = { images, overlays, threeDObjects, gridType, lastActiveGrid, transparencyColor, tolerance, zoom, overlayOpacity, overlayLayer, activePalette, stamps, templateName, isLoading };
+
+    useEffect(() => {
+        autosaveChangeCount.current++;
+        autosaveLastChangeAt.current = Date.now();
+    }, [images, overlays, threeDObjects, stamps, activePalette]);
+
+    useEffect(() => {
+        let cancelled = false;
+        readAutosave().then(rec => {
+            if (cancelled) return;
+            const st = autosaveStateRef.current;
+            if (rec && rec.tileCount + rec.layerCount > 0 && st.images.length === 0 && st.overlays.length === 0) {
+                setAutosaveOffer(rec);
+            } else {
+                autosaveReady.current = true;
+            }
+        });
+        return () => { cancelled = true; };
+    }, []);
+
+    useEffect(() => {
+        const timer = window.setInterval(async () => {
+            const st = autosaveStateRef.current;
+            if (!autosaveReady.current || autosaveBusy.current || st.isLoading) return;
+            if (autosaveChangeCount.current === autosaveSavedCount.current) return;
+            if (Date.now() - autosaveLastChangeAt.current < AUTOSAVE_QUIET_MS) return;
+            if (Date.now() - autosaveLastSavedAt.current < AUTOSAVE_INTERVAL_MS) return;
+            if (st.images.length === 0 && st.overlays.length === 0 && st.threeDObjects.length === 0) return;
+            autosaveBusy.current = true;
+            const countAtStart = autosaveChangeCount.current;
+            try {
+                const data: ProjectData = {
+                    version: "2.0",
+                    name: st.templateName,
+                    images: st.images,
+                    overlays: st.overlays,
+                    threeDObjects: st.threeDObjects,
+                    gridType: st.gridType,
+                    lastActiveGrid: st.lastActiveGrid,
+                    transparencyColor: st.transparencyColor ? `rgba(${st.transparencyColor.r},${st.transparencyColor.g},${st.transparencyColor.b},${st.transparencyColor.a})` : 'none',
+                    tolerance: st.tolerance,
+                    zoom: st.zoom,
+                    overlayOpacity: st.overlayOpacity,
+                    overlayLayer: st.overlayLayer,
+                    palette: st.activePalette || undefined,
+                    stamps: st.stamps,
+                    timestamp: Date.now()
+                };
+                const blob = await saveProject(data);
+                const savedAt = Date.now();
+                await writeAutosave({ blob, name: st.templateName || 'project', savedAt, tileCount: st.images.length, layerCount: st.overlays.length });
+                autosaveSavedCount.current = countAtStart;
+                autosaveLastSavedAt.current = savedAt;
+                setLastAutosaveAt(savedAt);
+            } catch (e) {
+                console.warn('Autosave failed:', e);
+            } finally {
+                autosaveBusy.current = false;
+            }
+        }, 15000);
+        return () => window.clearInterval(timer);
+    }, []);
+
+    const handleRestoreAutosave = async () => {
+        const rec = autosaveOffer;
+        setAutosaveOffer(null);
+        autosaveReady.current = true;
+        if (!rec) return;
+        const file = new File([rec.blob], `${rec.name || 'autosave'}.tileproject`);
+        await handleLoadTemplate(file, false);
+    };
+
+    const handleDismissAutosave = () => {
+        setAutosaveOffer(null);
+        autosaveReady.current = true;
     };
 
     const handleSaveTemplate = async () => {
@@ -2054,6 +2148,22 @@ const App: React.FC = () => {
     return (
         <div className="flex h-screen bg-slate-800 font-sans select-none overflow-hidden text-slate-200">
             {isLoading && <Loader message={isLoading} />}
+
+            {lastAutosaveAt && !autosaveOffer && (
+                <div className="fixed bottom-1 right-2 z-[9000] text-[10px] text-slate-500 pointer-events-none" title="Your work is kept in this browser and offered back after a refresh">
+                    Autosaved {formatAutosaveTime(lastAutosaveAt)}
+                </div>
+            )}
+
+            {autosaveOffer && (
+                <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9999] bg-[#1a1f26] border border-emerald-600/50 rounded-xl shadow-2xl px-4 py-3 flex items-center gap-3 text-sm">
+                    <span className="text-slate-200">
+                        Autosave found from {formatAutosaveTime(autosaveOffer.savedAt)} ({autosaveOffer.tileCount} tiles, {autosaveOffer.layerCount} layers).
+                    </span>
+                    <button onClick={handleRestoreAutosave} className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Restore</button>
+                    <button onClick={handleDismissAutosave} className="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200">Start fresh</button>
+                </div>
+            )}
             
             {loadConfirmation && (
                 <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">

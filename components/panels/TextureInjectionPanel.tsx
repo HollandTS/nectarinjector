@@ -13,6 +13,7 @@ import { getLinkedGroups, isLinkedGroupId } from '../../utils/layerLinkUtils';
 import { makeThreeDTargetId, isThreeDTargetId } from '../../utils/threeDInjectionUtils';
 import { ALL_LAYERS_TARGET_ID, isAllLayersTargetId } from '../../utils/allLayersInjectionHelper';
 import { getSceneGroups, isSceneGroupId } from '../../utils/sceneGroupUtils';
+import { makeLatMaskGroups, groupsAreEmpty, groupsAreLatGroups } from '../../utils/latMaskHelper';
 
 interface TextureInjectionPanelProps {
     isOpen: boolean;
@@ -56,6 +57,8 @@ interface TextureInjectionPanelProps {
     transparencyColor: RgbaColor | null;
     tolerance: number;
     pickedColor: RgbaColor | null;
+    /** True when LAT template tiles (with a fixed injection mask) are on the canvas. */
+    hasLatMaskTiles?: boolean;
 }
 
 export const TextureInjectionPanel: React.FC<TextureInjectionPanelProps> = ({
@@ -73,12 +76,32 @@ export const TextureInjectionPanel: React.FC<TextureInjectionPanelProps> = ({
     previewMaskId, setPreviewMaskId,
     previewGroupIds, setPreviewGroupIds,
     selectedImages, onOpenPalette,
-    transparencyColor, tolerance, pickedColor
+    transparencyColor, tolerance, pickedColor, hasLatMaskTiles = false
 }) => {
     const [divideMode, setDivideMode] = React.useState<'brightness' | 'hue'>('brightness');
     const [activeTab, setActiveTab] = React.useState<'color' | 'depth'>('color');
     const [panelSize, setPanelSize] = React.useState({ width: 450, height: 600 });
     const [isOriginalColorModalOpen, setIsOriginalColorModalOpen] = React.useState(false);
+
+    // LAT templates on the canvas and no colours picked yet: fill group A (new ground) and
+    // group B (base ground) from the fixed LAT mask, so no eyedropper step is needed.
+    const fillLatGroups = React.useCallback(() => {
+        if (!activeOverlay) return;
+        const fl = activeOverlay.filters;
+        const groups = makeLatMaskGroups(fl.maskGroups);
+        const ids = [...(fl.maskOverlayIds || [])];
+        while (ids.length < groups.length) ids.push(null);
+        onUpdateOverlay(activeOverlay.id, { filters: { ...fl, maskGroups: groups, maskOverlayIds: ids, maskToColor: true } });
+    }, [activeOverlay, onUpdateOverlay]);
+
+    const autoFilledFor = React.useRef<string | null>(null);
+    React.useEffect(() => {
+        if (!isOpen || !activeOverlay || !hasLatMaskTiles) return;
+        if (autoFilledFor.current === activeOverlay.id) return;
+        if (!groupsAreEmpty(activeOverlay.filters.maskGroups)) return;
+        autoFilledFor.current = activeOverlay.id;
+        fillLatGroups();
+    }, [isOpen, activeOverlay, hasLatMaskTiles, fillLatGroups]);
 
     if (!activeOverlay) {
         return (
@@ -500,6 +523,24 @@ export const TextureInjectionPanel: React.FC<TextureInjectionPanelProps> = ({
             <div className="p-4 space-y-6 overflow-y-auto scrollbar-hide flex-grow">
                 {activeTab === 'color' ? (
                     <>
+                        {hasLatMaskTiles && (
+                            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 space-y-2">
+                                <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300">LAT templates found</div>
+                                <p className="text-[10px] text-white/60 leading-snug">
+                                    Group A = the new ground (green in the mask), Group B = the base ground (pink in the mask).
+                                    Pick a layer for each group below, then Apply. The LAT shape is kept, so you can change layers and apply again.
+                                </p>
+                                {!groupsAreLatGroups(f.maskGroups) && (
+                                    <button
+                                        onClick={fillLatGroups}
+                                        className="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-black uppercase tracking-widest transition-all active:scale-95"
+                                        title="Set group A and B to the LAT template's two parts (keeps the layers you chose)"
+                                    >
+                                        Fill groups from LAT templates
+                                    </button>
+                                )}
+                            </div>
+                        )}
                         <div className="space-y-4">
                             <div className="flex justify-between items-center">
                                 <span className="text-[10px] font-black uppercase text-white/30 tracking-widest">Color Groups</span>

@@ -1,5 +1,6 @@
 
 import type { ProjectOverlay, GridType } from '../types';
+import { drawWrapPaddedSquare } from './wrapPaddedSource';
 import { GRID_CONFIGS } from '../constants';
 import { isoToScreen } from './geoUtils';
 import { applyPixelNoise, applyPixelFilters } from './imageEffects';
@@ -70,7 +71,19 @@ export const renderOverlayToCanvas = async (overlay: ProjectOverlay, gridType: G
                     ctx.save();
                     ctx.translate(tx, ty);
                     
-                    if (f.tileType === 'flat') {
+                    const useWrap = f.tileType === 'flat' && !isRa2Tiled && Math.abs(borderCut - 1) < 1e-6 && Math.abs(individualZoom - 1) < 1e-6;
+                    if (useWrap) {
+                        // Exact-size repeat with a wrap-around border: no gaps and no 5% stretch.
+                        const exactSq = tileW / Math.SQRT2;
+                        ctx.scale(1, 0.5);
+                        ctx.rotate(45 * Math.PI / 180);
+                        ctx.rotate(f.rotation * Math.PI / 180);
+                        applyShuffle(ctx, f, row, col, overlay.repeatX);
+                        if (f.flipH) ctx.scale(-1, 1); if (f.flipV) ctx.scale(1, -1);
+                        if (!drawWrapPaddedSquare(ctx, img, exactSq)) {
+                            ctx.drawImage(img, -exactSq / 2, -exactSq / 2, exactSq, exactSq);
+                        }
+                    } else if (f.tileType === 'flat') {
                         ctx.scale(1.05 * individualZoom, 0.525 * individualZoom); 
                         ctx.rotate(45 * Math.PI / 180); 
                         ctx.beginPath();

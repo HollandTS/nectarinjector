@@ -1526,6 +1526,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 canUndoInjection={canUndoInjection}
                 canUndoOriginalColor={canUndoOriginalColor}
                 pickedColor={pickedColor}
+                hasLatMaskTiles={images.some(img => !!img.injectionMaskSrc)}
                 previewMaskId={previewMaskId}
                 setPreviewMaskId={setPreviewMaskId}
                 previewGroupIds={previewGroupIds}

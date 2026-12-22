@@ -181,72 +181,43 @@ export function sampleSeamlessTileHeight(
     const fu = scaledU - cellX; // [0, 1] inside current tile
     const fv = scaledV - cellZ; // [0, 1] inside current tile
 
-    // Compute canonical periodic edge profile by averaging across all tiles in the grid
-    // at the opposite border of the tile cell so every tile's left edge == right edge
-    // and top edge == bottom edge.
-    const sampleTileAvgAtLocalUV = (lu: number, lv: number): number => {
-        // Sample the current tile's opposite edge AND the primary tile (0,0) edge
-        // so that both adjacent tiles on the plane and repeated game tiles match seamlessly.
-        const uCurr = (cellX + lu) / tx;
-        const vCurr = (cellZ + lv) / tz;
-        const uZero = lu / tx;
-        const vZero = lv / tz;
-        const uLast = (tx - 1 + lu) / tx;
-        const vLast = (tz - 1 + lv) / tz;
-
-        const hCurr = sampleBilinearFn(heights, width, height, uCurr, vCurr);
-        const hZero = sampleBilinearFn(heights, width, height, uZero, vZero);
-        const hLast = sampleBilinearFn(heights, width, height, uLast, vLast);
-        return (hCurr + hZero + hLast) / 3;
+    // Canonical tile height: the same local spot averaged over the first and the last tile.
+    // It does not depend on which tile we are in, so every tile ends up with the same edge
+    // profile, which is what makes repeated game tiles (and neighbours on the plane) meet.
+    const canon = (lu: number, lv: number): number => {
+        const hZero = sampleBilinearFn(heights, width, height, lu / tx, lv / tz);
+        const hLast = sampleBilinearFn(heights, width, height, (tx - 1 + lu) / tx, (tz - 1 + lv) / tz);
+        return 0.5 * (hZero + hLast);
     };
+    const edgeWeight = (d: number): number => {
+        if (d >= blendRadius) return 0;
+        const t = 1.0 - d / blendRadius; // 1 right on the edge
+        return t * t * (3.0 - 2.0 * t);   // reaches exactly 1 on the edge
+    };
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-    // Distance to nearest U tile border (0 or 1) and V tile border (0 or 1)
+    // Shared height along the U edges (left edge == right edge), per row position.
+    const sharedU = (lv: number) => 0.5 * (canon(0.0, lv) + canon(1.0, lv));
+    // The canonical tile after the U pass; the V pass reads its top and bottom rows, so the
+    // V pass keeps the U edges equal (see below).
+    const canonAfterU = (lu: number, lv: number) =>
+        lerp(canon(lu, lv), sharedU(lv), edgeWeight(Math.min(lu, 1.0 - lu)));
+    // Shared height along the V edges (top edge == bottom edge), per column position.
+    const sharedV = (lu: number) => 0.5 * (canonAfterU(lu, 0.0) + canonAfterU(lu, 1.0));
+
     const distU = Math.min(fu, 1.0 - fu);
     const distV = Math.min(fv, 1.0 - fv);
 
+    // 1. U pass: both U edges lock 100% to the shared profile.
     let resultH = baseH;
+    const wU = edgeWeight(distU);
+    if (wU > 0) resultH = lerp(resultH, sharedU(fv), wU);
 
-    // 1. Horizontal (U / Col) tile seam equalization:
-    // Blend both fu -> 0 and fu -> 1 toward the shared U-border height (average of fu=0 and fu=1)
-    if (distU < blendRadius) {
-        const t = 1.0 - distU / blendRadius; // 1 right on the tile edge, 0 at blendRadius inside
-        const smoothT = t * t * (3.0 - 2.0 * t);
-
-        const hLeftEdge = sampleTileAvgAtLocalUV(0.0, fv);
-        const hRightEdge = sampleTileAvgAtLocalUV(1.0, fv);
-        const sharedUEdgeH = 0.5 * (hLeftEdge + hRightEdge);
-
-        resultH = resultH * (1.0 - smoothT * 0.85) + sharedUEdgeH * (smoothT * 0.85);
-    }
-
-    // 2. Vertical (V / Row) tile seam equalization:
-    // Blend both fv -> 0 and fv -> 1 toward the shared V-border height (average of fv=0 and fv=1)
-    if (distV < blendRadius) {
-        const t = 1.0 - distV / blendRadius;
-        const smoothT = t * t * (3.0 - 2.0 * t);
-
-        const hBottomEdge = sampleTileAvgAtLocalUV(fu, 0.0);
-        const hTopEdge = sampleTileAvgAtLocalUV(fu, 1.0);
-        const sharedVEdgeH = 0.5 * (hBottomEdge + hTopEdge);
-
-        resultH = resultH * (1.0 - smoothT * 0.85) + sharedVEdgeH * (smoothT * 0.85);
-    }
-
-    // 3. Corner lock (where all 4 diamond vertices meet at fu in {0,1}, fv in {0,1})
-    if (distU < blendRadius && distV < blendRadius) {
-        const tu = 1.0 - distU / blendRadius;
-        const tv = 1.0 - distV / blendRadius;
-        const cornerWeight = tu * tv;
-        const smoothCorner = cornerWeight * cornerWeight * (3.0 - 2.0 * cornerWeight);
-
-        const c00 = sampleTileAvgAtLocalUV(0.0, 0.0);
-        const c10 = sampleTileAvgAtLocalUV(1.0, 0.0);
-        const c01 = sampleTileAvgAtLocalUV(0.0, 1.0);
-        const c11 = sampleTileAvgAtLocalUV(1.0, 1.0);
-        const sharedCornerH = 0.25 * (c00 + c10 + c01 + c11);
-
-        resultH = resultH * (1.0 - smoothCorner * 0.9) + sharedCornerH * (smoothCorner * 0.9);
-    }
+    // 2. V pass: both V edges lock 100% to the shared profile. Because sharedV(0) == sharedV(1)
+    // (both come from the already-equal U edges), the U edges stay equal here too, corners
+    // included, so no separate corner fix is needed.
+    const wV = edgeWeight(distV);
+    if (wV > 0) resultH = lerp(resultH, sharedV(fu), wV);
 
     return resultH;
 }

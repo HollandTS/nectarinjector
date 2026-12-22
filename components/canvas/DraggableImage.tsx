@@ -1,5 +1,6 @@
 
 import React, { useRef, useState, useEffect, MouseEvent as ReactMouseEvent } from 'react';
+import { sampleLatMaskPixel } from '../../utils/latMaskHelper';
 import type { CanvasImage, RgbaColor, GridType, ProjectOverlay, ContourSettings, MaskGroup } from '../../types';
 import { GRID_CONFIGS } from '../../constants';
 import { isoToScreen, screenToIso, getImageDrawPos } from '../../utils/geoUtils';
@@ -81,7 +82,10 @@ export const DraggableImage: React.FC<DraggableImageProps> = ({
                 const pixel = ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data; 
                 if (pixel[3] < 10) return;
                 const sampledColor = { r: pixel[0], g: pixel[1], b: pixel[2], a: pixel[3] / 255 };
-                if (activeInjectionEyedropperId || isContourPickerActive) onSampleColor(sampledColor);
+                if ((activeInjectionEyedropperId || isContourPickerActive) && image.injectionMaskSrc) {
+                    // LAT tile: pick from its fixed mask so the group matches with any palette.
+                    sampleLatMaskPixel(image, x, y).then(maskColor => onSampleColor(maskColor || sampledColor));
+                } else if (activeInjectionEyedropperId || isContourPickerActive) onSampleColor(sampledColor);
                 else if (isEyedropperActive && onGlobalTransparencyPick) onGlobalTransparencyPick(sampledColor);
             }
             return;
