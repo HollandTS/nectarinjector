@@ -51,6 +51,8 @@ const CANVAS_LEFT = 100;
 const CANVAS_TOP = 200;
 
 interface CanvasAreaProps {
+    tilePresets?: { id: string; label: string; matched: number; total: number }[];
+    onApplyTilePreset?: (id: any) => void;
     images: CanvasImage[];
     overlays: ProjectOverlay[];
     heldImages?: CanvasImage[];
@@ -1995,6 +1997,8 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 }}
             />
             <MainToolbar 
+                tilePresets={props.tilePresets}
+                onApplyTilePreset={props.onApplyTilePreset}
                 showTheater={props.showTheater}
                 onToggleTheater={props.onToggleTheater}
                 onFlip={onFlip} 

@@ -5,12 +5,14 @@ import { LatsMenu } from './LatsMenu';
 
 const SHOW_LATS_MENU = false;
 import { LatOption } from '../../services/latsService';
-import { LucideBrush, LucideGrid, LucideLock, LucideUnlock, LucideArrowUpDown, LucideSparkles, LucideLayers, LucideImagePlus, LucideZap, LucideBox, LucideEye, LucideEyeOff, LucideMagnet, LucideLayoutGrid, LucidePalette, LucideMove, LucideSyringe, LucideAppWindow, LucideScanLine } from 'lucide-react';
+import { LucideBrush, LucideGrid, LucideLock, LucideUnlock, LucideArrowUpDown, LucideSparkles, LucideLayers, LucideImagePlus, LucideZap, LucideBox, LucideEye, LucideEyeOff, LucideMagnet, LucideLayoutGrid, LucidePalette, LucideMove, LucideSyringe, LucideAppWindow, LucideScanLine, LucidePuzzle } from 'lucide-react';
 import { useUi, TOP_BAR_H, MODERN_LEFT } from '../../utils/uiLayout';
 
 export type ActiveControlType = '3d' | 'layers' | 'tiles';
 
 interface MainToolbarProps {
+    tilePresets?: { id: string; label: string; matched: number; total: number }[];
+    onApplyTilePreset?: (id: any) => void;
     onFlip: (axis: 'h' | 'v') => void;
     handleNudge: (dx: number, dy: number) => void;
     onPackIsometric: () => void;
@@ -56,7 +58,7 @@ interface MainToolbarProps {
 }
 
 export const MainToolbar: React.FC<MainToolbarProps> = ({
-    onFlip, handleNudge, onPackIsometric, onColorPack, setShowTextureInjection, showTextureInjection, onGenerateTexture, onLoadTexture, onLoadOverlay, isThreeDMode, setIsThreeDMode, showThreeDObjects, setShowThreeDObjects, isSnapEnabled, setIsSnapEnabled, onOpenStampTool, isStampToolOpen, previewMaskId, setPreviewMaskId, activeOverlayId, onOpenDepthToImage, selectedImageCount, showLayers, setShowLayers, showIsotilesWindow, setShowIsotilesWindow, showSceneOrganizer = false, setShowSceneOrganizer, showSeamlessMaker = false, setShowSeamlessMaker, activeControlType, setActiveControlType, isControlIsolated, setIsControlIsolated, onSelectLatOption, isLatLoading, isHandBrushOpen = false, onToggleHandBrush, showTheater = false, onToggleTheater
+    tilePresets = [], onApplyTilePreset, onFlip, handleNudge, onPackIsometric, onColorPack, setShowTextureInjection, showTextureInjection, onGenerateTexture, onLoadTexture, onLoadOverlay, isThreeDMode, setIsThreeDMode, showThreeDObjects, setShowThreeDObjects, isSnapEnabled, setIsSnapEnabled, onOpenStampTool, isStampToolOpen, previewMaskId, setPreviewMaskId, activeOverlayId, onOpenDepthToImage, selectedImageCount, showLayers, setShowLayers, showIsotilesWindow, setShowIsotilesWindow, showSceneOrganizer = false, setShowSceneOrganizer, showSeamlessMaker = false, setShowSeamlessMaker, activeControlType, setActiveControlType, isControlIsolated, setIsControlIsolated, onSelectLatOption, isLatLoading, isHandBrushOpen = false, onToggleHandBrush, showTheater = false, onToggleTheater
 }) => {
     const [isAiGenOpen, setIsAiGenOpen] = useState(false);
     const [texPrompt, setTexPrompt] = useState('mossy stone');
@@ -104,6 +106,7 @@ export const MainToolbar: React.FC<MainToolbarProps> = ({
     };
 
     const ui = useUi();
+    const [presetsOpen, setPresetsOpen] = useState(false);
     if (ui.layout === 'modern') {
         const ws = ui.workspace;
         const Btn: React.FC<{ onClick: () => void; title: string; label: string; icon: React.ReactNode; active?: boolean; tone?: string; disabled?: boolean }> = ({ onClick, title, label, icon, active, tone = 'cyan', disabled }) => (
@@ -122,6 +125,26 @@ export const MainToolbar: React.FC<MainToolbarProps> = ({
                 style={{ top: TOP_BAR_H + 4, left: MODERN_LEFT, right: 12, maxWidth: 'calc(100vw - 96px)' }}>
                 {ws === 'tiles' && (<>
                     <Btn onClick={() => setShowIsotilesWindow(!showIsotilesWindow)} title="Show or hide the Isotiles window" label="Isotiles window" icon={<LucideAppWindow className={ic} />} active={showIsotilesWindow} tone="amber" />
+                    {onApplyTilePreset && (
+                        <div className="relative">
+                            <Btn onClick={() => setPresetsOpen(!presetsOpen)} title="Arrange tiles like a module's puzzle, matched by file name (works for tiles of any theater)" label={`Presets${tilePresets.some(p => p.matched > 0) ? ` (${tilePresets.filter(p => p.matched > 0).length})` : ''}`} icon={<LucidePuzzle className={ic} />} active={presetsOpen} tone="sky" />
+                            {presetsOpen && (
+                                <div className="fixed mt-2 w-72 bg-[#161b22] border border-slate-700 rounded-xl shadow-2xl p-2 space-y-1 z-[600]">
+                                    <div className="text-[11px] font-bold text-white px-1">Puzzle presets</div>
+                                    <p className="text-[10px] text-slate-400 px-1 leading-snug">Arranges your tiles the way the Theater modules do, by file name (cliff01.sno fits like cliff01.tem). Uses the selected tiles if you selected some, otherwise every tile that fits.</p>
+                                    {tilePresets.map(p => (
+                                        <button key={p.id} disabled={p.matched === 0}
+                                            onClick={() => { onApplyTilePreset(p.id); setPresetsOpen(false); }}
+                                            className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-[11px] text-left bg-white/[0.03] hover:bg-sky-500/20 disabled:opacity-35 disabled:hover:bg-transparent">
+                                            <span className="text-slate-200">{p.label}</span>
+                                            <span className={p.matched > 0 ? 'text-sky-300' : 'text-slate-500'}>{p.matched > 0 ? `${p.matched} of ${p.total} files here` : 'none here'}</span>
+                                        </button>
+                                    ))}
+                                    {tilePresets.length === 0 && <p className="text-[10px] text-slate-500 px-1">Loading the puzzles...</p>}
+                                </div>
+                            )}
+                        </div>
+                    )}
                     <Sep />
                     <div className="flex items-center gap-0.5" title="Move the selected tiles one step (or use the arrow keys)">
                         <LucideMove className="w-4 h-4 text-slate-500 mr-1" />

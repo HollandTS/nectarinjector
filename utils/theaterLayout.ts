@@ -214,6 +214,47 @@ export interface LayoutResult {
     height: number;
 }
 
+/** File name without folder or extension, lower case: cliff01.tem, CLIFF01.SNO and cliff01.png all give cliff01. */
+export function layoutStem(name: string): string {
+    const base = (name || '').split(/[\\/]/).pop() || '';
+    return base.toLowerCase().replace(/\.[a-z0-9]+$/, '');
+}
+
+function stemMaps(templates: Partial<Record<LayoutTemplateName, LayoutFiles>>): Partial<Record<LayoutTemplateName, Map<string, LayoutEntry>>> {
+    const out: Partial<Record<LayoutTemplateName, Map<string, LayoutEntry>>> = {};
+    for (const t of LAYOUT_TEMPLATES) {
+        const files = templates[t];
+        if (!files) continue;
+        const m = new Map<string, LayoutEntry>();
+        for (const [k, v] of Object.entries(files)) m.set(layoutStem(k), v);
+        out[t] = m;
+    }
+    return out;
+}
+
+export const LAYOUT_PRESET_LABELS: Record<LayoutTemplateName, string> = {
+    ground: 'Ground + LATs', water: 'Water and shores', roads: 'Roads', slopes: 'Slopes', cliffs: 'Cliffs',
+};
+
+/** For each puzzle: how many of its files are among these tiles (matched by file name, any extension). */
+export function countPresetMatches(images: CanvasImage[], templates: Partial<Record<LayoutTemplateName, LayoutFiles>>): { id: LayoutTemplateName; label: string; matched: number; total: number }[] {
+    const stems = stemMaps(templates);
+    const have = new Set(images.map(i => layoutStem(i.name || '')));
+    return LAYOUT_TEMPLATES.map(t => {
+        const m = stems[t];
+        let matched = 0;
+        if (m) for (const k of m.keys()) if (have.has(k)) matched++;
+        return { id: t, label: LAYOUT_PRESET_LABELS[t], matched, total: m ? m.size : 0 };
+    });
+}
+
+/** The tiles that a puzzle has a place for. */
+export function tilesForPreset(images: CanvasImage[], templates: Partial<Record<LayoutTemplateName, LayoutFiles>>, t: LayoutTemplateName): CanvasImage[] {
+    const m = stemMaps(templates)[t];
+    if (!m) return [];
+    return images.filter(i => m.has(layoutStem(i.name || '')));
+}
+
 /**
  * Puts loaded stock tiles where the Theater Forge templates have them. Tiles get their exact
  * heights (lockHeight) so cliffs and slopes keep their levels when dropped.
@@ -230,11 +271,12 @@ export function applyTheaterLayout(
     const order: LayoutTemplateName[] = preferred ? [preferred, ...LAYOUT_TEMPLATES.filter(t => t !== preferred)] : [...LAYOUT_TEMPLATES];
     const placed: { img: CanvasImage; tpl: string }[] = [];
     const rest: CanvasImage[] = [];
+    const stems = stemMaps(templates);
     for (const img of images) {
-        const key = (img.name || '').toLowerCase();
+        const key = layoutStem(img.name || '');
         let hit: { e: LayoutEntry; tpl: LayoutTemplateName } | null = null;
         for (const t of order) {
-            const e = templates[t]?.[key];
+            const e = stems[t]?.get(key);
             if (e) { hit = { e, tpl: t }; break; }
         }
         if (!hit) { rest.push(img); continue; }

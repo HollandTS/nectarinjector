@@ -19,10 +19,11 @@ import { bakeOverlaysToTile, clearImageCache, loadImage, renderOverlayToCanvas }
 import { saveProject, loadProject, ProjectData } from './src/services/projectService';
 import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
-import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule, loadCliffLines } from './utils/theaterLayout';
+import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule, loadCliffLines, countPresetMatches, tilesForPreset, layoutStem, groupPixelBox, gridStepForShift, clampStep, type LayoutTemplateName, type LayoutFiles } from './utils/theaterLayout';
 import { TopBar, TryModernButton } from './components/TopBar';
 import { useUi } from './utils/uiLayout';
-const APP_VERSION = 'v0.0.36';
+const APP_VERSION = 'v0.0.37';
+const LAYOUT_LABEL: Record<string, string> = { ground: 'Ground + LATs', water: 'Water and shores', roads: 'Roads', slopes: 'Slopes', cliffs: 'Cliffs' };
 import { type ShoreStyle, loadShoreStyle } from './utils/shoreStyle';
 import { paintTilesWorld } from './utils/paintWorld';
 import { buildTerrainDef, terrainPosition, PROCEDURAL_TERRAIN_PREFIX, worldUnit, canvasCentreIso } from './utils/terrain3D';
@@ -778,6 +779,42 @@ const App: React.FC = () => {
           return nextPos ? { ...img, ...nextPos } : img;
       }));
     };
+
+    // Tiles > Presets: arrange tiles that are already on the canvas (any theater, any file type)
+    // the way a module puzzle does, matched by file name.
+    const [layoutTemplates, setLayoutTemplates] = useState<Partial<Record<LayoutTemplateName, LayoutFiles>> | null>(null);
+    useEffect(() => { loadAllLayoutTemplates().then(setLayoutTemplates).catch(() => setLayoutTemplates({})); }, []);
+    const tilePresets = React.useMemo(() => layoutTemplates ? countPresetMatches(images.filter(i => !i.hidden), layoutTemplates) : [], [images, layoutTemplates]);
+    const handleApplyTilePreset = useCallback((t: LayoutTemplateName) => {
+        if (!layoutTemplates) return;
+        const visible = images.filter(i => !i.hidden);
+        const sel = visible.filter(i => selectedImageIds.has(i.id));
+        let pool = tilesForPreset(sel.length > 0 ? sel : visible, layoutTemplates, t);
+        if (pool.length === 0 && sel.length > 0) pool = tilesForPreset(visible, layoutTemplates, t);
+        // one tile per file name (copies stay where they are)
+        const seen = new Set<string>();
+        pool = pool.filter(i => { const k = layoutStem(i.name || ''); if (seen.has(k)) return false; seen.add(k); return true; });
+        if (pool.length === 0) { setError('None of the tiles on the canvas match this preset by file name.'); return; }
+        if (pool.some(i => !i.tmpCells || i.tmpCells.length === 0)) {
+            setError('Some of these tiles have no cell info (for example PNG files). They are placed as single cells, so the puzzle may not line up. Import the game files (.tem, .sno, .tmp) for an exact fit.');
+        }
+        const cfg = GRID_CONFIGS[gridType] || GRID_CONFIGS['ts_full'] || { width: 48, height: 24 };
+        const laid = applyTheaterLayout(pool, { [t]: layoutTemplates[t] }, t, cfg.width, cfg.height, CANVAS_WIDTH - 48, CANVAS_HEIGHT - 16);
+        // keep the group where the tiles were (its top left corner), inside the canvas
+        const before = groupPixelBox(pool, cfg.width, cfg.height);
+        const after = groupPixelBox(laid.images, cfg.width, cfg.height);
+        let step = { di: 0, dj: 0 };
+        if (before && after) {
+            step = gridStepForShift(before.x0 - after.x0, before.y0 - after.y0, cfg.width, cfg.height, 'round');
+            step = clampStep(after, step.di, step.dj, cfg.width, cfg.height, CANVAS_WIDTH, CANVAS_HEIGHT);
+        }
+        const next = new Map(laid.images.map(i => [i.id, { ...i, gridX: i.gridX + step.di, gridY: i.gridY + step.dj }]));
+        pushToHistory(images, threeDObjects, overlays);
+        setImages(prev => prev.map(img => next.get(img.id) || img));
+        setSelectedImageIds(new Set(next.keys()));
+        setPaintNotice(`${LAYOUT_LABEL[t]}: ${next.size} tiles arranged like the module puzzle${laid.inRows ? ` (${laid.inRows} without a place went in rows)` : ''}. Drag them to move the whole group, or Undo.`);
+        setTimeout(() => setPaintNotice(null), 7000);
+    }, [layoutTemplates, images, selectedImageIds, gridType, threeDObjects, overlays, pushToHistory]);
 
     const handleColorPack = async () => {
         if (selectedImageIds.size < 2) return;
@@ -2513,7 +2550,7 @@ const App: React.FC = () => {
                     onGenerateTexture={handleGenerateTexture} onLoadTexture={handleAddTextureSource} onLoadOverlay={handleAddOverlaySource}
                     onAddSmartOverlayAtPosition={handleAddSmartOverlayAtPosition}
                     gridType={gridType} lastActiveGrid={lastActiveGrid} onUpdateImagePos={handleUpdateImagePosLocal}
-                    onFlip={handleFlipImages} onPackIsometric={handlePackIsometric} onColorPack={handleColorPack} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} 
+                    tilePresets={tilePresets} onApplyTilePreset={handleApplyTilePreset} onFlip={handleFlipImages} onPackIsometric={handlePackIsometric} onColorPack={handleColorPack} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} 
                     isEyedropperActive={eyedropperMode !== 'NONE'} 
                     setIsEyedropperActive={(v) => setEyedropperMode(v ? 'TRANSPARENCY' : 'NONE')}
                     isGlobalEyedropperActive={eyedropperMode === 'ORIGINAL_COLOR'}
