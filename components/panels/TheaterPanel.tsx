@@ -9,6 +9,7 @@ import {
     TheaterCatalog, TheaterSet, TheaterVariant, MaterialSlotId, TheaterModuleId,
 } from '../../utils/theaterCatalog';
 import { stockTileThumb } from '../../utils/stockTiles';
+import { SLOT_KEY_COLORS, rgbCss } from '../../utils/paintByNumbers';
 
 export type TheaterMaterials = Partial<Record<MaterialSlotId, string | null>>;
 
@@ -19,6 +20,8 @@ interface TheaterPanelProps {
     overlays: ProjectOverlay[];
     materials: TheaterMaterials;
     onChangeMaterials: (next: TheaterMaterials) => void;
+    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number }) => Promise<void>;
+    paintTileCount?: number;
     /** Loads the given vanilla files as held tiles (click the canvas to drop them). */
     onPlaceFiles: (variants: TheaterVariant[], label: string, moduleId?: string) => Promise<void>;
     onOpenLats?: () => void;
@@ -52,7 +55,7 @@ const StockThumb: React.FC<{ file: string; palette: PaletteColor[] | null }> = (
 };
 
 export const TheaterPanel: React.FC<TheaterPanelProps> = ({
-    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats,
+    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0,
 }) => {
     const [catalog, setCatalog] = React.useState<TheaterCatalog | null>(null);
     const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -60,6 +63,8 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const [openModule, setOpenModule] = React.useState<TheaterModuleId | null>('ground');
     const [openSet, setOpenSet] = React.useState<string | null>(null);
     const [withCopies, setWithCopies] = React.useState(true);
+    const [softness, setSoftness] = React.useState(4);
+    const [roughness, setRoughness] = React.useState(40);
     const [busy, setBusy] = React.useState<string | null>(null);
     const [thumbPalette, setThumbPalette] = React.useState<PaletteColor[] | null>(palette);
     const [panelSize, setPanelSize] = React.useState({ width: 520, height: 640 });
@@ -219,15 +224,41 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                 {tab === 'materials' && (
                     <>
                         <p className="text-[10px] text-white/50 leading-snug">
-                            A material is one of your layers. Give each slot a layer once; later phases build every tile of a module from these.
-                            The choice is saved with your project.
+                            A material is one of your layers. Give each slot a layer once (saved with your project).
+                            Ground tiles placed from this panel carry a hidden number map: each coloured square below is one material.
                         </p>
+                        <div className="rounded-lg bg-emerald-900/20 border border-emerald-500/30 p-2 space-y-1.5">
+                            <div className="text-[11px] font-bold text-emerald-200">Paint by numbers</div>
+                            <p className="text-[10px] text-white/60 leading-snug">
+                                Puts every material's layer into its own part of the Theater tiles in one go: LATs get their ground and clear,
+                                solid tiles get theirs. Edges are blended across tile borders, so a transition stays one line from tile to tile.
+                                Painting again starts from the vanilla tiles. With tiles selected, only those are painted.
+                            </p>
+                            <label className="flex items-center gap-2 text-[10px] text-white/60" title="How wide the blend between two materials is, in pixels (0 = hard pixel edge)">
+                                <span className="w-20">Edge blend</span>
+                                <input type="range" min={0} max={12} value={softness} onChange={e => setSoftness(Number(e.target.value))} className="flex-1" />
+                                <span className="w-8 text-right tabular-nums">{softness}px</span>
+                            </label>
+                            <label className="flex items-center gap-2 text-[10px] text-white/60" title="How wobbly the edges between materials are">
+                                <span className="w-20">Edge roughness</span>
+                                <input type="range" min={0} max={100} value={roughness} onChange={e => setRoughness(Number(e.target.value))} className="flex-1" />
+                                <span className="w-8 text-right tabular-nums">{roughness}</span>
+                            </label>
+                            <button
+                                disabled={!onPaintByNumbers || paintTileCount === 0 || !!busy}
+                                onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness }); } finally { setBusy(null); } }}
+                                className="w-full py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 disabled:opacity-40 text-white text-[10px] font-bold"
+                            >
+                                {paintTileCount === 0 ? 'Place the Ground + LATs module first' : `Paint ${paintTileCount} Theater tiles`}
+                            </button>
+                        </div>
                         {MATERIAL_SLOTS.map(slot => {
                             const chosen = materials[slot.id] || '';
                             const ov = layerOptions.find(o => o.id === chosen);
                             const usedBy = THEATER_MODULES.filter(m => m.slots.includes(slot.id)).map(m => m.label.replace(/^\d+\.\s*/, ''));
                             return (
                                 <div key={slot.id} className="flex items-center gap-2 rounded-lg bg-white/[0.03] border border-white/5 p-2">
+                                    <div className="w-3 self-stretch rounded-sm flex-shrink-0" style={{ background: rgbCss(SLOT_KEY_COLORS[slot.id]) }} title="This material's colour in the number map" />
                                     <div className="w-10 h-10 rounded bg-black/40 border border-white/10 overflow-hidden flex-shrink-0">
                                         {ov?.src && !ov.src.startsWith('3d-obj:') && <img src={ov.src} alt="" className="w-full h-full object-cover" />}
                                     </div>

@@ -2,6 +2,7 @@ import type { CanvasImage } from '../types';
 import { parseTmpFile, renderTmpToPng, getTmpMinOffsets, isValidWwTmp, loadDefaultPalette, PaletteColor, ParsedTmp } from './westwoodTmpParser';
 import { latIndicesForTmp, renderLatMaskSrc } from './latMaskHelper';
 import { stockTileUrl, TheaterVariant } from './theaterCatalog';
+import { renderPaintMaskSrc } from './paintByNumbers';
 
 const bufferCache = new Map<string, Promise<ArrayBuffer>>();
 
@@ -85,6 +86,7 @@ export async function loadStockTilesAsImages(
             rowHeight = 1;
         }
         const latIdx = latIndicesForTmp(parsed, pal);
+        const paint = latIdx ? null : await renderPaintMaskSrc(v.file, parsed).catch(() => null);
         images.push({
             id: `img-${getNextId()}`,
             src: rendered.src,
@@ -106,6 +108,7 @@ export async function loadStockTilesAsImages(
             tmpCells: offsets.cells,
             isIsotile: true,
             ...(latIdx ? { injectionMaskSrc: renderLatMaskSrc(parsed, pal, latIdx.newIndex, latIdx.baseIndex) } : {}),
+            ...(paint ? { injectionMaskSrc: paint.src, paintSlots: paint.slots } : {}),
         });
         cursorX += cols + 1;
         rowHeight = Math.max(rowHeight, rows);

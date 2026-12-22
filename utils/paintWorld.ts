@@ -1,0 +1,237 @@
+/**
+ * Paint by numbers, world-space version: all Theater tiles' number maps are laid out on one big
+ * map (exactly where the tiles sit on the canvas), the edges between materials are softened and
+ * roughened on that map, and every material layer is sampled at the same world position. So a
+ * transition that runs from one tile into the next stays one smooth line, with no seam at the
+ * tile border.
+ */
+import type { CanvasImage, ProjectOverlay, GridType } from '../types';
+import { GRID_CONFIGS } from '../constants';
+import { getImageDrawPos } from './geoUtils';
+import { loadImage } from './textureInjection';
+import { getFullOverlaySurface } from './overlaySurfaceRenderer';
+import { SLOT_KEY_COLORS } from './paintByNumbers';
+import type { MaterialSlotId } from './theaterCatalog';
+
+export interface PaintWorldOptions {
+    softness: number;   // edge blend radius in pixels (0 = hard pixel edges)
+    roughness: number;  // 0..100, how wobbly the edges are
+    onProgress?: (text: string) => void;
+}
+
+function boxBlur(src: Float32Array, w: number, h: number, r: number, tmp: Float32Array): void {
+    if (r <= 0) return;
+    const win = 2 * r + 1;
+    // horizontal: src -> tmp
+    for (let y = 0; y < h; y++) {
+        const row = y * w;
+        let acc = 0;
+        for (let x = -r; x <= r; x++) acc += src[row + Math.min(w - 1, Math.max(0, x))];
+        for (let x = 0; x < w; x++) {
+            tmp[row + x] = acc / win;
+            const add = src[row + Math.min(w - 1, x + r + 1)];
+            const sub = src[row + Math.max(0, x - r)];
+            acc += add - sub;
+        }
+    }
+    // vertical: tmp -> src
+    for (let x = 0; x < w; x++) {
+        let acc = 0;
+        for (let y = -r; y <= r; y++) acc += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
+        for (let y = 0; y < h; y++) {
+            src[y * w + x] = acc / win;
+            const add = tmp[Math.min(h - 1, y + r + 1) * w + x];
+            const sub = tmp[Math.max(0, y - r) * w + x];
+            acc += add - sub;
+        }
+    }
+}
+
+function hash(ix: number, iy: number, seed: number): number {
+    let h = (ix * 374761393 + iy * 668265263 + seed * 1274126177) | 0;
+    h = (h ^ (h >>> 13)) * 1274126177;
+    h = h ^ (h >>> 16);
+    return ((h >>> 0) % 10000) / 10000; // 0..1
+}
+
+/** Smooth value noise in -1..1 at world pixel (x, y). */
+function valueNoise(x: number, y: number, scale: number, seed: number): number {
+    const fx = x / scale, fy = y / scale;
+    const ix = Math.floor(fx), iy = Math.floor(fy);
+    const tx = fx - ix, ty = fy - iy;
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    const a = hash(ix, iy, seed), b = hash(ix + 1, iy, seed), c = hash(ix, iy + 1, seed), d = hash(ix + 1, iy + 1, seed);
+    const v = a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+    return v * 2 - 1;
+}
+
+function tileRect(img: CanvasImage, cellW: number, cellH: number) {
+    const p = getImageDrawPos(img, cellW, cellH);
+    return { x: Math.round(p.x) + (img.offsetX || 0), y: Math.round(p.y) + (img.offsetY || 0), w: img.width, h: img.height };
+}
+
+/**
+ * Paints the given tiles. materials maps each slot to a layer id (slots without a layer keep the
+ * tile's vanilla pixels). Returns new src per tile id.
+ */
+export async function paintTilesWorld(
+    targets: CanvasImage[],
+    materials: Partial<Record<MaterialSlotId, string | null>>,
+    overlays: ProjectOverlay[],
+    gridType: GridType,
+    opts: PaintWorldOptions
+): Promise<Map<string, string>> {
+    const out = new Map<string, string>();
+    if (targets.length === 0) return out;
+    const cfg = GRID_CONFIGS[gridType] || { width: 48, height: 24 };
+
+    // 1. World box of all target tiles.
+    const rects = targets.map(t => tileRect(t, cfg.width, cfg.height));
+    const pad = Math.max(2, Math.ceil(opts.softness) * 2 + 2);
+    let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+    for (const r of rects) { bx0 = Math.min(bx0, r.x); by0 = Math.min(by0, r.y); bx1 = Math.max(bx1, r.x + r.w); by1 = Math.max(by1, r.y + r.h); }
+    bx0 -= pad; by0 -= pad; bx1 += pad; by1 += pad;
+    const W = Math.ceil(bx1 - bx0), H = Math.ceil(by1 - by0), N = W * H;
+
+    // 2. Number maps and vanilla pictures laid out on the world map.
+    opts.onProgress?.('Laying out the number maps...');
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = W; maskCanvas.height = H;
+    const mctx = maskCanvas.getContext('2d', { willReadFrequently: true })!;
+    mctx.imageSmoothingEnabled = false;
+    const origCanvas = document.createElement('canvas');
+    origCanvas.width = W; origCanvas.height = H;
+    const octx = origCanvas.getContext('2d', { willReadFrequently: true })!;
+    octx.imageSmoothingEnabled = false;
+    const loaded: { img: CanvasImage; rect: ReturnType<typeof tileRect>; mask: HTMLImageElement; base: HTMLImageElement }[] = [];
+    for (let i = 0; i < targets.length; i++) {
+        const img = targets[i];
+        if (!img.injectionMaskSrc) continue;
+        const mask = await loadImage(img.injectionMaskSrc);
+        const base = await loadImage(img.originalSrc || img.src);
+        if (!mask || !base || mask.width !== img.width || mask.height !== img.height) continue;
+        const r = rects[i];
+        mctx.drawImage(mask, r.x - bx0, r.y - by0);
+        octx.drawImage(base, r.x - bx0, r.y - by0);
+        loaded.push({ img, rect: r, mask, base });
+    }
+    const maskPx = mctx.getImageData(0, 0, W, H).data;
+    const origPx = octx.getImageData(0, 0, W, H).data;
+
+    // 3. Label every world pixel with its material (-1 = none).
+    const slotIds = Object.keys(SLOT_KEY_COLORS) as MaterialSlotId[];
+    const keys = slotIds.map(id => SLOT_KEY_COLORS[id]);
+    const labels = new Int8Array(N).fill(-1);
+    const present = new Set<number>();
+    for (let p = 0, q = 0; p < N; p++, q += 4) {
+        if (maskPx[q + 3] < 128) continue;
+        const r = maskPx[q], g = maskPx[q + 1], b = maskPx[q + 2];
+        for (let k = 0; k < keys.length; k++) {
+            const c = keys[k];
+            if (Math.abs(c.r - r) + Math.abs(c.g - g) + Math.abs(c.b - b) <= 12) { labels[p] = k; present.add(k); break; }
+        }
+    }
+
+    // Classes: one per slot that has a layer, plus "keep vanilla" for the rest.
+    type Cls = { slots: number[]; surface: { data: Uint8ClampedArray; ox: number; oy: number; w: number; h: number } | null; seed: number };
+    const classes: Cls[] = [];
+    const keepSlots: number[] = [];
+    for (const k of present) {
+        const layerId = materials[slotIds[k]];
+        const ov = layerId ? overlays.find(o => o.id === layerId) : null;
+        if (!ov || !ov.src) { keepSlots.push(k); continue; }
+        opts.onProgress?.(`Reading the ${slotIds[k]} layer...`);
+        const surf = await getFullOverlaySurface({ ...ov, isVisible: true }, gridType, overlays);
+        if (!surf) { keepSlots.push(k); continue; }
+        // Only read the part of the layer that the world box covers.
+        const sx = Math.max(0, Math.floor(bx0 - surf.originX)), sy = Math.max(0, Math.floor(by0 - surf.originY));
+        const ex = Math.min(surf.canvas.width, Math.ceil(bx1 - surf.originX)), ey = Math.min(surf.canvas.height, Math.ceil(by1 - surf.originY));
+        if (ex <= sx || ey <= sy) { keepSlots.push(k); continue; }
+        const data = surf.canvas.getContext('2d', { willReadFrequently: true })!.getImageData(sx, sy, ex - sx, ey - sy).data;
+        classes.push({ slots: [k], surface: { data, ox: surf.originX + sx, oy: surf.originY + sy, w: ex - sx, h: ey - sy }, seed: k * 7919 + 13 });
+    }
+    if (keepSlots.length) classes.push({ slots: keepSlots, surface: null, seed: 99991 });
+
+    // 4. Soft, rough weights per class, accumulated straight into the colour.
+    const r = Math.max(0, Math.round(opts.softness));
+    const amp = Math.max(0, Math.min(1, opts.roughness / 100)) * 1.6;
+    const valid = new Float32Array(N);
+    for (let p = 0; p < N; p++) valid[p] = labels[p] >= 0 ? 1 : 0;
+    const tmp = new Float32Array(N);
+    if (r > 0) { boxBlur(valid, W, H, r, tmp); boxBlur(valid, W, H, Math.max(1, r >> 1), tmp); }
+    const accR = new Float32Array(N), accG = new Float32Array(N), accB = new Float32Array(N), sumW = new Float32Array(N);
+    const ind = new Float32Array(N);
+    const noiseScale = Math.max(3, r * 1.5 + 3);
+    for (let ci = 0; ci < classes.length; ci++) {
+        const cls = classes[ci];
+        opts.onProgress?.(`Blending materials ${ci + 1}/${classes.length}...`);
+        await new Promise(res => setTimeout(res, 0));
+        const inSet = new Uint8Array(keys.length);
+        cls.slots.forEach(k => { inSet[k] = 1; });
+        for (let p = 0; p < N; p++) ind[p] = labels[p] >= 0 && inSet[labels[p]] ? 1 : 0;
+        if (r > 0) { boxBlur(ind, W, H, r, tmp); boxBlur(ind, W, H, Math.max(1, r >> 1), tmp); }
+        const s = cls.surface;
+        for (let y = 0; y < H; y++) {
+            for (let x = 0; x < W; x++) {
+                const p = y * W + x;
+                if (labels[p] < 0) continue;
+                const v = valid[p];
+                if (v <= 1e-6) continue;
+                let w = ind[p] / v;
+                if (w <= 0.0005) continue;
+                if (w < 0.9995 && amp > 0) {
+                    const n = valueNoise(x + bx0, y + by0, noiseScale, cls.seed) * 0.65 + valueNoise(x + bx0, y + by0, noiseScale * 0.4, cls.seed + 1) * 0.35;
+                    w = Math.max(0, w * (1 + amp * n));
+                    if (w <= 0) continue;
+                }
+                let cr: number, cg: number, cb: number;
+                if (s) {
+                    const lx = Math.round(x + bx0 - s.ox), ly = Math.round(y + by0 - s.oy);
+                    if (lx < 0 || ly < 0 || lx >= s.w || ly >= s.h) {
+                        const q = p * 4; cr = origPx[q]; cg = origPx[q + 1]; cb = origPx[q + 2];
+                    } else {
+                        const q = (ly * s.w + lx) * 4;
+                        if (s.data[q + 3] < 8) { const q2 = p * 4; cr = origPx[q2]; cg = origPx[q2 + 1]; cb = origPx[q2 + 2]; }
+                        else { cr = s.data[q]; cg = s.data[q + 1]; cb = s.data[q + 2]; }
+                    }
+                } else {
+                    const q = p * 4; cr = origPx[q]; cg = origPx[q + 1]; cb = origPx[q + 2];
+                }
+                accR[p] += w * cr; accG[p] += w * cg; accB[p] += w * cb; sumW[p] += w;
+            }
+        }
+    }
+
+    // 5. Cut each tile back out of the world map (only where its own number map has a colour).
+    opts.onProgress?.('Writing the tiles...');
+    for (const { img, rect, mask, base } of loaded) {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d', { willReadFrequently: true })!;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(base, 0, 0);
+        const px = ctx.getImageData(0, 0, img.width, img.height);
+        const mc = document.createElement('canvas');
+        mc.width = img.width; mc.height = img.height;
+        const mcx = mc.getContext('2d', { willReadFrequently: true })!;
+        mcx.drawImage(mask, 0, 0);
+        const own = mcx.getImageData(0, 0, img.width, img.height).data;
+        const d = px.data;
+        for (let ty = 0; ty < img.height; ty++) {
+            for (let tx = 0; tx < img.width; tx++) {
+                const q = (ty * img.width + tx) * 4;
+                if (d[q + 3] === 0 || own[q + 3] < 128) continue;
+                const wx = rect.x - bx0 + tx, wy = rect.y - by0 + ty;
+                const p = wy * W + wx;
+                const sw = sumW[p];
+                if (sw <= 1e-6) continue;
+                d[q] = Math.round(accR[p] / sw);
+                d[q + 1] = Math.round(accG[p] / sw);
+                d[q + 2] = Math.round(accB[p] / sw);
+            }
+        }
+        ctx.putImageData(px, 0, 0);
+        out.set(img.id, c.toDataURL('image/png'));
+    }
+    return out;
+}

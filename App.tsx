@@ -20,8 +20,10 @@ import { saveProject, loadProject, ProjectData } from './src/services/projectSer
 import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
 import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule } from './utils/theaterLayout';
+import { paintTilesWorld } from './utils/paintWorld';
 import { loadStockTilesAsImages } from './utils/stockTiles';
-import type { TheaterVariant } from './utils/theaterCatalog';
+import type { TheaterVariant, MaterialSlotId } from './utils/theaterCatalog';
+import { MATERIAL_SLOTS } from './utils/theaterCatalog';
 import JSZip from 'jszip';
 import { loadDefaultPalette, parsePalFile, parseTmpFile, renderTmpToPng, isValidWwTmp, isValidWwPal, PaletteColor as WwPaletteColor, getTmpMinOffsets, updateTmpFileFromCanvas } from './utils/westwoodTmpParser';
 import { latIndicesForTmp, renderLatMaskSrc } from './utils/latMaskHelper';
@@ -1702,6 +1704,45 @@ const App: React.FC = () => {
         setIsLoading(null);
     }, [images, overlays, threeDObjects, transparencyColor, tolerance, gridType, lastActiveGrid, pushToHistory, selectedImageIds]);
 
+    /** Paint by numbers: puts every material's layer into its part of the Theater tiles (world-space soft edges). */
+    const handlePaintByNumbers = useCallback(async (opts?: { softness?: number; roughness?: number }) => {
+        const slots = MATERIAL_SLOTS.map(sl => sl.id)
+            .filter(id => theaterMaterials[id] && overlays.some(o => o.id === theaterMaterials[id] && o.src));
+        if (slots.length === 0) {
+            setError('Pick a layer for a material first (Theater > Materials).');
+            return;
+        }
+        const targets = images.filter(img =>
+            img.injectionMaskSrc && img.paintSlots && img.paintSlots.length > 0 &&
+            (selectedImageIds.size === 0 || selectedImageIds.has(img.id))
+        );
+        if (targets.length === 0) {
+            setError('No Theater tiles with a number map on the canvas yet. Place the Ground + LATs module first.');
+            return;
+        }
+        setIsLoading(`Painting ${targets.length} tiles...`);
+        pushToHistory(images, threeDObjects, overlays);
+        setTileHistory(prev => [...prev.slice(-19), [...images]]);
+        clearImageCache();
+        try {
+            const activeGridNow = gridType === 'none' ? lastActiveGrid : gridType;
+            const result = await paintTilesWorld(targets, theaterMaterials, overlays, activeGridNow, {
+                softness: opts?.softness ?? 4,
+                roughness: opts?.roughness ?? 40,
+                onProgress: (t) => setIsLoading(t),
+            });
+            setImages(prev => prev.map(img => {
+                const src = result.get(img.id);
+                return src ? { ...img, src, flipH: false, flipV: false } : img;
+            }));
+        } catch (err: any) {
+            setError(`Painting failed: ${err?.message || err}`);
+        } finally {
+            clearImageCache();
+            setIsLoading(null);
+        }
+    }, [images, overlays, threeDObjects, theaterMaterials, selectedImageIds, gridType, lastActiveGrid, pushToHistory]);
+
     const handleBakeSmartOverlay = useCallback(async (overlayId: string) => {
         const ov = overlays.find(o => o.id === overlayId);
         if (!ov) return;
@@ -2190,6 +2231,8 @@ const App: React.FC = () => {
                 palette={activePalette}
                 overlays={overlays}
                 materials={theaterMaterials}
+                onPaintByNumbers={handlePaintByNumbers}
+                paintTileCount={images.filter(i => i.paintSlots && i.paintSlots.length > 0).length}
                 onChangeMaterials={setTheaterMaterials}
                 onPlaceFiles={async (variants: TheaterVariant[], label: string, moduleId?: string) => {
                     if (gridType !== 'ts_full') handleSetGridType('ts_full');

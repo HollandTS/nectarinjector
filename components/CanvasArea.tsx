@@ -743,6 +743,8 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
 
     // Tile lines: cell borders of every tile and the cliff rim lines Theater Forge knows.
     const [showTileLines, setShowTileLines] = useState(false);
+    const [showNumberMap, setShowNumberMap] = useState(false);
+    const hasNumberMaps = useMemo(() => images.some(i => !!i.injectionMaskSrc), [images]);
     const [cliffLines, setCliffLines] = useState<Record<string, CliffLineInfo> | null>(null);
     useEffect(() => {
         if (showTileLines && !cliffLines) loadCliffLines().then(setCliffLines).catch(() => {});
@@ -2100,7 +2102,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                             previewContour={isLivePreview ? contourSettings : null} 
                             previewMaskOverlay={previewMaskId ? getEffectiveInjectionOverlay(previewMaskId) : (previewGroupIds.length > 0 ? getEffectiveInjectionOverlay() : null)} 
                             previewGroupIds={previewGroupIds}
-                            previewBakedSrc={seamlessPreviewSrcs[image.id] || previewBakedSrcs[image.id] || null} 
+                            previewBakedSrc={(showNumberMap && image.injectionMaskSrc) || seamlessPreviewSrcs[image.id] || previewBakedSrcs[image.id] || null} 
                             overlays={overlays}
                             activeInjectionEyedropperId={activeInjectionEyedropperId} 
                             activeLassoId={activeLassoId} 
@@ -2398,6 +2400,15 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 >
                     Tile lines
                 </button>
+                {hasNumberMaps && (
+                    <button
+                        onClick={() => setShowNumberMap(v => !v)}
+                        className={`px-2 py-0.5 rounded-full ${showNumberMap ? 'bg-emerald-600/70 text-white' : 'hover:bg-white/10'}`}
+                        title="Show each tile's number map (which material goes where) instead of its picture"
+                    >
+                        Number map
+                    </button>
+                )}
                 <span className="px-1 text-slate-500 tabular-nums">{Math.round(zoom * 100)}%</span>
                 {offCanvasCount > 0 && (
                     <button
