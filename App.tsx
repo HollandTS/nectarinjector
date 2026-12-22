@@ -19,7 +19,7 @@ import { bakeOverlaysToTile, clearImageCache, loadImage, renderOverlayToCanvas }
 import { saveProject, loadProject, ProjectData } from './src/services/projectService';
 import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
-import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule } from './utils/theaterLayout';
+import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule, loadCliffLines } from './utils/theaterLayout';
 import { paintTilesWorld } from './utils/paintWorld';
 import { buildTerrainDef, terrainPosition, PROCEDURAL_TERRAIN_PREFIX, worldUnit, canvasCentreIso } from './utils/terrain3D';
 import { DEFAULT_CLIFF_SHAPING_SETTINGS } from './utils/threeDCliffPresets';
@@ -1776,12 +1776,13 @@ const App: React.FC = () => {
     }, [images, overlays, threeDObjects, theaterMaterials, selectedImageIds, gridType, lastActiveGrid, pushToHistory]);
 
     /** Builds one 3D rock-and-ground mesh from the heights of the placed cliff tiles (Theater Forge style). */
-    const handleBuild3DCliffs = useCallback((opts?: { wallRun?: number; roughness?: number }) => {
+    const handleBuild3DCliffs = useCallback(async (opts?: { wallRun?: number; roughness?: number }) => {
+        const cliffLines = await loadCliffLines().catch(() => null);
         const visible = images.filter(i => !i.hidden && i.tmpCells && i.tmpCells.length > 0);
         const cliffTiles = visible.filter(i => i.theaterModule === 'cliffs');
         const source = cliffTiles.length > 0 ? cliffTiles : visible.filter(i => (i.tmpCells || []).some(c => (c.height || 0) > 0));
         const activeGridNow = gridType === 'none' ? lastActiveGrid : gridType;
-        const def = buildTerrainDef(source, activeGridNow, { wallRun: opts?.wallRun, roughness: opts?.roughness, seed: Math.floor(Math.random() * 100000) });
+        const def = buildTerrainDef(source, activeGridNow, { wallRun: opts?.wallRun, roughness: opts?.roughness, seed: Math.floor(Math.random() * 100000) }, cliffLines);
         if (!def) {
             setError('Place the Cliffs module first (Theater > Modules > 6. Cliffs), then build the 3D cliffs.');
             return;

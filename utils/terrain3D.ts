@@ -35,6 +35,8 @@ export interface TerrainDef {
     seed: number;
     cellW: number;
     cellH: number;
+    /** Cliff rim segments (Theater Forge cliff_lines.json), in cells from the first cell's corner. High ground is on the side where cross(b - a, p - a) < 0. */
+    rims?: { ax: number; ay: number; bx: number; by: number; hi: number; lo: number }[];
 }
 
 const PX_PER_UNIT = CANVAS_HEIGHT / 74.8;
@@ -60,7 +62,12 @@ function minHeightOf(img: CanvasImage): number {
 }
 
 /** Cell heights of the given tiles, gaps filled from the nearest covered cell. */
-export function buildTerrainDef(images: CanvasImage[], gridType: GridType, opts?: Partial<Pick<TerrainDef, 'sub' | 'wallRun' | 'roughness' | 'seed'>>): TerrainDef | null {
+export function buildTerrainDef(
+    images: CanvasImage[],
+    gridType: GridType,
+    opts?: Partial<Pick<TerrainDef, 'sub' | 'wallRun' | 'roughness' | 'seed'>>,
+    cliffLines?: Record<string, { lines: [number, number][][]; hi: number; lo: number }> | null
+): TerrainDef | null {
     const cfg = GRID_CONFIGS[gridType] || { width: 48, height: 24 };
     const known = new Map<string, number>();
     for (const img of images) {
@@ -101,7 +108,29 @@ export function buildTerrainDef(images: CanvasImage[], gridType: GridType, opts?
             if (Number.isNaN(heights[n])) { heights[n] = heights[idx]; queue.push(n); }
         }
     }
+    // Cliff rims: the faces run along these lines (straight diagonals like the game), not along cell edges.
+    const rims: NonNullable<TerrainDef['rims']> = [];
+    if (cliffLines) {
+        for (const img of images) {
+            const key = (img.name || '').toLowerCase().replace(/\.[a-z0-9]+$/, '');
+            const info = cliffLines[key];
+            if (!info || !img.tmpCells) continue;
+            const base = minHeightOf(img);
+            const hi = info.hi - base + (img.heightLevel || 0);
+            const lo = info.lo - base + (img.heightLevel || 0);
+            for (const line of info.lines) {
+                for (let k = 0; k + 1 < line.length; k++) {
+                    rims.push({
+                        ax: img.gridX + line[k][0] - i0, ay: img.gridY + line[k][1] - j0,
+                        bx: img.gridX + line[k + 1][0] - i0, by: img.gridY + line[k + 1][1] - j0,
+                        hi, lo,
+                    });
+                }
+            }
+        }
+    }
     return {
+        rims: rims.length ? rims : undefined,
         i0, j0, cols, rows, heights,
         sub: opts?.sub ?? 6,
         wallRun: opts?.wallRun ?? 0.22,
@@ -133,8 +162,81 @@ function fbm(x: number, y: number, seed: number): number {
 
 const smooth = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+const rimIndexCache = new WeakMap<TerrainDef, Map<string, number[]>>();
+
+/** Segments near each cell (within 2 cells), for fast lookups. */
+function rimIndex(def: TerrainDef): Map<string, number[]> {
+    let m = rimIndexCache.get(def);
+    if (m) return m;
+    m = new Map();
+    (def.rims || []).forEach((r, idx) => {
+        const x0 = Math.floor(Math.min(r.ax, r.bx)) - 2, x1 = Math.ceil(Math.max(r.ax, r.bx)) + 2;
+        const y0 = Math.floor(Math.min(r.ay, r.by)) - 2, y1 = Math.ceil(Math.max(r.ay, r.by)) + 2;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            const k = `${x},${y}`;
+            if (!m!.has(k)) m!.set(k, []);
+            m!.get(k)!.push(idx);
+        }
+    });
+    rimIndexCache.set(def, m);
+    return m;
+}
+
+/**
+ * Height from the nearest cliff rim: full height on the high side, a steep rough face down to the
+ * low height on the other side. Returns null far from any rim.
+ */
+function rimHeightAt(def: TerrainDef, u: number, v: number): { h: number; wall: number; weight: number } | null {
+    if (!def.rims) return null;
+    const list = rimIndex(def).get(`${Math.floor(u)},${Math.floor(v)}`);
+    if (!list || list.length === 0) return null;
+    let best = Infinity, bestSigned = 0, bestR = def.rims[list[0]];
+    for (const idx of list) {
+        const r = def.rims[idx];
+        const dx = r.bx - r.ax, dy = r.by - r.ay;
+        const len2 = dx * dx + dy * dy || 1e-9;
+        let t = ((u - r.ax) * dx + (v - r.ay) * dy) / len2;
+        t = Math.max(0, Math.min(1, t));
+        const px = r.ax + dx * t, py = r.ay + dy * t;
+        const d = Math.hypot(u - px, v - py);
+        if (d < best - 1e-9) {
+            best = d;
+            const cross = dx * (v - r.ay) - dy * (u - r.ax);
+            bestSigned = cross < 0 ? -d : d; // negative = high side
+            bestR = r;
+        }
+    }
+    if (best > 1.6) return null;
+    const run = Math.max(0.05, def.wallRun);
+    // rough face: the rim line wanders a little along its length
+    const wob = def.roughness * 0.16 * fbm(u * 2.3 + 5.1, v * 2.3 - 3.7, def.seed + 41);
+    const sdist = bestSigned + wob;
+    let h: number, wall = 0;
+    if (sdist <= 0) {
+        h = bestR.hi;
+        // small rounding of the lip
+        const lip = smooth(-sdist / 0.12);
+        h = bestR.hi - (1 - lip) * 0.25;
+    } else {
+        const t = smooth(sdist / run);
+        h = bestR.hi - (bestR.hi - bestR.lo) * t;
+        wall = t > 0 && t < 1 ? 1 - Math.abs(t * 2 - 1) : 0;
+    }
+    if (wall > 0) h += wall * def.roughness * 0.9 * fbm(u * 5.5 + h * 0.4, v * 5.5 - h * 0.4, def.seed + 29);
+    const weight = 1 - smooth((best - 0.9) / 0.7);
+    return { h, wall, weight };
+}
+
 /** Height in levels at iso point (u, v) inside the terrain (u, v in cells from the first cell's corner). */
 export function terrainHeightAt(def: TerrainDef, u: number, v: number): { h: number; wall: number } {
+    const rim = rimHeightAt(def, u, v);
+    if (rim && rim.weight >= 0.999) return { h: rim.h, wall: rim.wall };
+    const cellBased = cellHeightAt(def, u, v);
+    if (!rim || rim.weight <= 0) return cellBased;
+    return { h: cellBased.h * (1 - rim.weight) + rim.h * rim.weight, wall: Math.max(cellBased.wall * (1 - rim.weight), rim.wall) };
+}
+
+function cellHeightAt(def: TerrainDef, u: number, v: number): { h: number; wall: number } {
     const r = def.roughness;
     // rough rims: wobble the point a little before measuring distances
     const wu = u + r * 0.18 * fbm(u * 1.7, v * 1.7, def.seed);
