@@ -16,7 +16,9 @@ import { getCanvasImageCells } from './tmpAlignmentHelper';
  *   - SW edge (col, row + 1) -> (col + 1, row + 1): shared with neighbor at (col, row + 1) [Bottom-Left / SW]
  *   - NW edge (col, row) -> (col, row + 1): shared with neighbor at (col - 1, row) [Top-Left / NW]
  *
- * WAE / Westwood 20 RampType specification (CornerHeightField.cs):
+ * NOTE: the list below is the OLD spec and is turned 180 degrees for 1-16; the table
+ * WAE_RAMP_CORNERS below is checked against the vanilla slope files and is the one used.
+ * Old list (kept for reference):
  *  0: Flat ground [0, 0, 0, 0]
  *  1: Ramp rising NW (Top-Left edge high): [1, 0, 0, 1]
  *  2: Ramp rising NE (Top-Right edge high): [1, 1, 0, 0]
@@ -41,24 +43,28 @@ import { getCanvasImageCells } from './tmpAlignmentHelper';
  */
 export type CornerHeights = [number, number, number, number]; // [Top, Right, Bottom, Left]
 
+// Checked against the vanilla TS files slope01..slope16 (2026-12): the extra image above each
+// tile shows which corners are raised (top raised = 12 px of extra art above the diamond per
+// level). The old table was turned 180 degrees (Top<->Bottom, Left<->Right) for types 1-16.
+// Types 17-20 do not fit a simple corner model in the vanilla files and are kept as before.
 export const WAE_RAMP_CORNERS: Record<number, CornerHeights> = {
     0: [0, 0, 0, 0],
-    1: [1, 0, 0, 1],
-    2: [1, 1, 0, 0],
-    3: [0, 1, 1, 0],
-    4: [0, 0, 1, 1],
-    5: [1, 0, 0, 0],
-    6: [0, 1, 0, 0],
-    7: [0, 0, 1, 0],
-    8: [0, 0, 0, 1],
-    9: [1, 1, 0, 1],
-    10: [1, 1, 1, 0],
-    11: [0, 1, 1, 1],
-    12: [1, 0, 1, 1],
-    13: [2, 1, 0, 1],
-    14: [1, 2, 1, 0],
-    15: [0, 1, 2, 1],
-    16: [1, 0, 1, 2],
+    1: [0, 1, 1, 0],
+    2: [0, 0, 1, 1],
+    3: [1, 0, 0, 1],
+    4: [1, 1, 0, 0],
+    5: [0, 0, 1, 0],
+    6: [0, 0, 0, 1],
+    7: [1, 0, 0, 0],
+    8: [0, 1, 0, 0],
+    9: [0, 1, 1, 1],
+    10: [1, 0, 1, 1],
+    11: [1, 1, 0, 1],
+    12: [1, 1, 1, 0],
+    13: [0, 1, 2, 1],
+    14: [1, 0, 1, 2],
+    15: [2, 1, 0, 1],
+    16: [1, 2, 1, 0],
     17: [2, 0, 0, 2],
     18: [2, 2, 0, 0],
     19: [0, 2, 2, 0],
@@ -67,26 +73,26 @@ export const WAE_RAMP_CORNERS: Record<number, CornerHeights> = {
 
 export const WAE_RAMP_LABELS: Record<number, string> = {
     0: 'Flat',
-    1: 'Ramp NW',
-    2: 'Ramp NE',
-    3: 'Ramp SE',
-    4: 'Ramp SW',
-    5: 'Corner N',
-    6: 'Corner E',
-    7: 'Corner S',
-    8: 'Corner W',
-    9: 'Inner N',
-    10: 'Inner E',
-    11: 'Inner S',
-    12: 'Inner W',
-    13: 'Split N',
-    14: 'Split E',
-    15: 'Split S',
-    16: 'Split W',
-    17: 'Steep NW',
-    18: 'Steep NE',
-    19: 'Steep SE',
-    20: 'Steep SW',
+    1: 'Ramp SE',
+    2: 'Ramp SW',
+    3: 'Ramp NW',
+    4: 'Ramp NE',
+    5: 'Corner S',
+    6: 'Corner W',
+    7: 'Corner N',
+    8: 'Corner E',
+    9: 'Inner S',
+    10: 'Inner W',
+    11: 'Inner N',
+    12: 'Inner E',
+    13: 'Split S',
+    14: 'Split W',
+    15: 'Split N',
+    16: 'Split E',
+    17: 'Steep 17',
+    18: 'Steep 18',
+    19: 'Steep 19',
+    20: 'Steep 20',
 };
 
 /**
@@ -105,7 +111,8 @@ export function getImagePrimaryRampType(image: CanvasImage): number {
         if (rampCell) return rampCell.rampType;
         return 0;
     }
-    const match = image.name.match(/ramp0*(\d{1,2})/i);
+    // In TS, slopeNN.tem carries ramp type NN (rampNN files are multi-cell cliff ramps).
+    const match = image.name.match(/^slope0*(\d{1,2})\b/i);
     if (match) {
         const num = parseInt(match[1], 10);
         if (num >= 1 && num <= 20) return num;

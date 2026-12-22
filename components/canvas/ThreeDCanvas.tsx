@@ -37,7 +37,7 @@ import { ThreeDGizmoOverlay } from './ThreeDGizmoOverlay';
 import { getThreeDCanvasZIndex, getThreeDDefaultStackOrder } from '../../utils/sceneOrderHelper';
 import { computeNextThreeDObjectScale, applyMouseDeltaToThreeDModel } from '../../utils/threeDTransformHelper';
 import { applyModelSubdivision } from '../../utils/threeDSubdivisionHelper';
-import { computeSceneRenderSignature } from '../../utils/threeDRenderSignature';
+import { computeSceneRenderSignature, disposeObject3D } from '../../utils/threeDRenderSignature';
 
 interface ThreeDCanvasProps {
     width: number;
@@ -88,6 +88,9 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
 
     const [isSceneReady, setIsSceneReady] = useState(false);
     const animationFrameRef = useRef<number | null>(null);
+    const loadingModelsRef = useRef<Set<string>>(new Set());
+    const latestObjectsRef = useRef<ThreeDObject[]>(objects);
+    latestObjectsRef.current = objects;
     const isVisibleRef = useRef<boolean>(isVisible);
     isVisibleRef.current = isVisible;
     // Draw at full rate for a short time after objects/overlays change, so async texture loads,
@@ -541,9 +544,18 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
                     scene.add(wrapper);
                     modelsRef.current.set(obj.id, wrapper);
                     updateModelProps(wrapper, obj);
-                } else {
+                } else if (!loadingModelsRef.current.has(obj.id)) {
+                    // Only one load per object at a time (a second change during the load used to
+                    // start a second load and leave a ghost copy in the scene).
+                    loadingModelsRef.current.add(obj.id);
                     loader.load(obj.glbUrl, (gltf) => {
+                        loadingModelsRef.current.delete(obj.id);
                         const model = gltf.scene;
+                        if (!latestObjectsRef.current.some(o => o.id === obj.id) || modelsRef.current.has(obj.id)) {
+                            // Deleted (or already added) while loading: throw this copy away.
+                            disposeObject3D(model);
+                            return;
+                        }
                         model.userData.id = obj.id;
                         initGlbModel(model);
                         
@@ -588,6 +600,8 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
                         }
 
                         updateModelProps(wrapper, obj);
+                    }, undefined, () => {
+                        loadingModelsRef.current.delete(obj.id);
                     });
                 }
             } else {
@@ -603,6 +617,7 @@ export const ThreeDCanvas = forwardRef<{ capture: () => string | null }, ThreeDC
         modelsRef.current.forEach((model, id) => {
             if (!objects.find(o => o.id === id)) {
                 scene.remove(model);
+                disposeObject3D(model);
                 modelsRef.current.delete(id);
                 cleanupShadowPlane(scene, id, shadowPlanesRef.current);
             }

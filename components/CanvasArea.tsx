@@ -1,5 +1,6 @@
 
 import React, { useRef, useState, MouseEvent as ReactMouseEvent, useEffect, useCallback, useLayoutEffect } from 'react';
+import { buildLatMaskFromTwoToneImage, swapLatMask } from '../utils/latMaskHelper';
 import type { CanvasImage, RgbaColor, GridType, ProjectOverlay, OverlayFilters, ShuffleMode, JitterType, JitterShape, ContourSettings, MaskEntry, MaskGroup, TransitionStamp, ToolMode, OriginalColorSettings } from '../types';
 import { GRID_CONFIGS, DEFAULT_FILTERS } from '../constants';
 import { applySharpen, applyPixelNoise, applyPixelFilters, applyContourEffect, applyContourInjection } from '../utils/imageEffects';
@@ -133,6 +134,8 @@ interface CanvasAreaProps {
     onSelectLatOption?: (option: LatOption) => void;
     isLatLoading?: boolean;
     onImagesChange?: (newImages: CanvasImage[], shouldPushHistory?: boolean) => void;
+    showTheater?: boolean;
+    onToggleTheater?: () => void;
     onFilesChange?: (files: FileList) => void;
     onOpenLibrary?: () => void;
     onApplySceneHierarchy?: (
@@ -385,6 +388,20 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
         setBrushHistoryIndex(-1);
     };
 
+    // Brush dabs run one after another: each dab reads the tiles the previous dab wrote, so fast
+    // strokes no longer lose dabs, and the stroke end waits for the last dab.
+    const brushQueueRef = useRef<Promise<void>>(Promise.resolve());
+    const queueHandBrushDraw = (clickX: number, clickY: number) => {
+        brushQueueRef.current = brushQueueRef.current
+            .then(() => handleHandBrushDraw(clickX, clickY))
+            .catch(err => console.warn('Brush dab failed:', err));
+    };
+    const queueHandBrushEnd = () => {
+        brushQueueRef.current = brushQueueRef.current
+            .then(() => handleHandBrushEnd())
+            .catch(err => console.warn('Brush stroke end failed:', err));
+    };
+
     const handleHandBrushDraw = async (clickX: number, clickY: number) => {
         const currentSettings = handBrushSettingsRef.current;
         if (currentSettings.onlySelectedTiles && selectedIdsRef.current.size === 0) return;
@@ -400,7 +417,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
         for (const tile of imagesRef.current) {
             if (!strokeBeforeTilesRef.current.has(tile.id)) {
                 strokeBeforeTilesRef.current.set(tile.id, {
-                    name: tile.filename || 'Tile',
+                    name: tile.name || 'Tile',
                     src: tile.src,
                 });
             }
@@ -1267,7 +1284,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 setTimeout(() => setToolbarWarning(null), 3000);
                 return;
             }
-            handleHandBrushDraw(startX, startY);
+            queueHandBrushDraw(startX, startY);
             let lastDrawX = startX;
             let lastDrawY = startY;
             const onBrushMove = (moveEv: MouseEvent) => {
@@ -1277,7 +1294,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 const curY = (moveEv.clientY - rect.top) / zoom;
                 const dist = Math.sqrt(Math.pow(curX - lastDrawX, 2) + Math.pow(curY - lastDrawY, 2));
                 if (dist > 10) {
-                    handleHandBrushDraw(curX, curY);
+                    queueHandBrushDraw(curX, curY);
                     lastDrawX = curX;
                     lastDrawY = curY;
                 }
@@ -1285,7 +1302,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
             const onBrushUp = () => {
                 window.removeEventListener('mousemove', onBrushMove);
                 window.removeEventListener('mouseup', onBrushUp);
-                handleHandBrushEnd();
+                queueHandBrushEnd();
             };
             window.addEventListener('mousemove', onBrushMove);
             window.addEventListener('mouseup', onBrushUp);
@@ -1527,6 +1544,36 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 canUndoOriginalColor={canUndoOriginalColor}
                 pickedColor={pickedColor}
                 hasLatMaskTiles={images.some(img => !!img.injectionMaskSrc)}
+                onMakeLatMasks={async () => {
+                    let made = 0, skipped = 0;
+                    const next = await Promise.all(images.map(async img => {
+                        if (!selectedImageIds.has(img.id)) return img;
+                        const mask = await buildLatMaskFromTwoToneImage(img.originalSrc || img.src);
+                        if (!mask) { skipped++; return img; }
+                        made++;
+                        return { ...img, injectionMaskSrc: mask };
+                    }));
+                    if (made > 0) {
+                        if (props.onImagesChange) props.onImagesChange(next);
+                        else onStampDraw(next);
+                    }
+                    return { made, skipped };
+                }}
+                onSwapLatMasks={async () => {
+                    let swapped = 0;
+                    const next = await Promise.all(images.map(async img => {
+                        if (!selectedImageIds.has(img.id) || !img.injectionMaskSrc) return img;
+                        const mask = await swapLatMask(img.injectionMaskSrc);
+                        if (!mask) return img;
+                        swapped++;
+                        return { ...img, injectionMaskSrc: mask };
+                    }));
+                    if (swapped > 0) {
+                        if (props.onImagesChange) props.onImagesChange(next);
+                        else onStampDraw(next);
+                    }
+                    return swapped;
+                }}
                 previewMaskId={previewMaskId}
                 setPreviewMaskId={setPreviewMaskId}
                 previewGroupIds={previewGroupIds}
@@ -1800,6 +1847,8 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                 }}
             />
             <MainToolbar 
+                showTheater={props.showTheater}
+                onToggleTheater={props.onToggleTheater}
                 onFlip={onFlip} 
                 handleNudge={handleNudge} 
                 onPackIsometric={onPackIsometric} 

@@ -116,3 +116,20 @@ export function computeSceneRenderSignature(scene: THREE.Scene, camera: THREE.Ca
     }
     return `${count}:${h}`;
 }
+
+/**
+ * Frees the GPU memory of a removed object: geometries and materials. Textures are left alone
+ * because the 3D view shares them between objects through its texture cache.
+ */
+export function disposeObject3D(root: THREE.Object3D): void {
+    const visit = (obj: THREE.Object3D) => {
+        // Scatter items share cached GLB geometry between objects: leave that group alone.
+        if (obj.name === '__SurfaceScatterGroup__') return;
+        const anyObj = obj as any;
+        if (anyObj.geometry && typeof anyObj.geometry.dispose === 'function') anyObj.geometry.dispose();
+        const mats = Array.isArray(anyObj.material) ? anyObj.material : anyObj.material ? [anyObj.material] : [];
+        for (const m of mats) if (m && typeof m.dispose === 'function') m.dispose();
+        for (const child of obj.children) visit(child);
+    };
+    visit(root);
+}

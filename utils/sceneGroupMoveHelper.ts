@@ -30,9 +30,11 @@ export function convert2DPixelDeltaTo3DAndIso(
     // In handleSnap3DTo2D:
     // scale = (74.8 / CANVAS_HEIGHT) * cH
     // threeDZ = di * scale, threeDX = dj * scale
-    const scale3D = (74.8 / CANVAS_HEIGHT) * cH;
-    const delta3DZ = dgx * scale3D;
-    const delta3DX = dgy * scale3D;
+    // One cell = (74.8 / H) * cH * sqrt(2) world units; +X follows i, +Z follows j
+    // (checked against the 3D camera; same as layer-to-plane and Snap 3D to tile).
+    const scale3D = (74.8 / CANVAS_HEIGHT) * cH * Math.SQRT2;
+    const delta3DX = dgx * scale3D;
+    const delta3DZ = dgy * scale3D;
 
     return {
         delta3DX,
@@ -61,9 +63,9 @@ export function convert3DDeltaTo2DPixelsAndIso(
     const cW = config.width || 48;
     const cH = config.height || 24;
 
-    const scale3D = (74.8 / CANVAS_HEIGHT) * cH;
-    const dgx = scale3D !== 0 ? delta3DZ / scale3D : 0;
-    const dgy = scale3D !== 0 ? delta3DX / scale3D : 0;
+    const scale3D = (74.8 / CANVAS_HEIGHT) * cH * Math.SQRT2;
+    const dgx = scale3D !== 0 ? delta3DX / scale3D : 0;
+    const dgy = scale3D !== 0 ? delta3DZ / scale3D : 0;
 
     const dxPixels = (dgx - dgy) * (cW / 2);
     const dyPixels = (dgx + dgy) * (cH / 2);

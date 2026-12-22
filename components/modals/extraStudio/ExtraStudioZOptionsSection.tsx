@@ -47,7 +47,7 @@ export const ExtraStudioZOptionsSection: React.FC<ExtraStudioZOptionsSectionProp
                             ? 'bg-amber-500/20 border-amber-400 text-amber-200'
                             : 'bg-black/30 border-slate-700/70 text-slate-400'
                     }`}
-                    title="Exact Westwood blit.cpp bottom-up fractional scanline Z interpolation"
+                    title="Sprite-style z that rises row by row (blit.cpp is the sprite blitter). Vanilla terrain does not use this."
                 >
                     ⚡ blit.cpp Gradient
                 </button>
@@ -59,7 +59,7 @@ export const ExtraStudioZOptionsSection: React.FC<ExtraStudioZOptionsSectionProp
                             ? 'bg-amber-500/20 border-amber-400 text-amber-200'
                             : 'bg-black/30 border-slate-700/70 text-slate-400'
                     }`}
-                    title="Continuous isometric X-column gradient"
+                    title="Same as vanilla TS terrain: one z value per column (checked on 1,498 vanilla columns). Default."
                 >
                     Smart Column
                 </button>

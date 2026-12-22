@@ -59,6 +59,10 @@ interface TextureInjectionPanelProps {
     pickedColor: RgbaColor | null;
     /** True when LAT template tiles (with a fixed injection mask) are on the canvas. */
     hasLatMaskTiles?: boolean;
+    /** Turn the selected two-tone tiles (e.g. black/white LAT templates) into LAT masks. */
+    onMakeLatMasks?: () => Promise<{ made: number; skipped: number }>;
+    /** Swap group A and B on the selected LAT tiles. */
+    onSwapLatMasks?: () => Promise<number>;
 }
 
 export const TextureInjectionPanel: React.FC<TextureInjectionPanelProps> = ({
@@ -76,7 +80,7 @@ export const TextureInjectionPanel: React.FC<TextureInjectionPanelProps> = ({
     previewMaskId, setPreviewMaskId,
     previewGroupIds, setPreviewGroupIds,
     selectedImages, onOpenPalette,
-    transparencyColor, tolerance, pickedColor, hasLatMaskTiles = false
+    transparencyColor, tolerance, pickedColor, hasLatMaskTiles = false, onMakeLatMasks, onSwapLatMasks
 }) => {
     const [divideMode, setDivideMode] = React.useState<'brightness' | 'hue'>('brightness');
     const [activeTab, setActiveTab] = React.useState<'color' | 'depth'>('color');
@@ -94,6 +98,7 @@ export const TextureInjectionPanel: React.FC<TextureInjectionPanelProps> = ({
         onUpdateOverlay(activeOverlay.id, { filters: { ...fl, maskGroups: groups, maskOverlayIds: ids, maskToColor: true } });
     }, [activeOverlay, onUpdateOverlay]);
 
+    const [latMaskNote, setLatMaskNote] = React.useState<string | null>(null);
     const autoFilledFor = React.useRef<string | null>(null);
     React.useEffect(() => {
         if (!isOpen || !activeOverlay || !hasLatMaskTiles) return;
@@ -523,6 +528,39 @@ export const TextureInjectionPanel: React.FC<TextureInjectionPanelProps> = ({
             <div className="p-4 space-y-6 overflow-y-auto scrollbar-hide flex-grow">
                 {activeTab === 'color' ? (
                     <>
+                        <div className="rounded-xl border border-white/10 bg-white/5 p-3 space-y-2">
+                            <div className="text-[10px] font-black uppercase tracking-widest text-white/40">LAT masks</div>
+                            <p className="text-[10px] text-white/50 leading-snug">
+                                Tiles from the LATs menu get a mask by themselves. For your own black/white (two-tone) LAT tiles: select them and press the button. Bright = group A, dark = group B.
+                            </p>
+                            <div className="flex gap-2">
+                                <button
+                                    disabled={!onMakeLatMasks || selectedImages.length === 0}
+                                    onClick={async () => {
+                                        if (!onMakeLatMasks) return;
+                                        const r = await onMakeLatMasks();
+                                        setLatMaskNote(`${r.made} tile(s) got a LAT mask${r.skipped ? `, ${r.skipped} skipped (more than two tones)` : ''}.`);
+                                    }}
+                                    className="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-[10px] font-bold transition-all"
+                                    title="Selected tiles with two tones become LAT templates for injection"
+                                >
+                                    Make LAT masks ({selectedImages.length} selected)
+                                </button>
+                                <button
+                                    disabled={!onSwapLatMasks || selectedImages.length === 0}
+                                    onClick={async () => {
+                                        if (!onSwapLatMasks) return;
+                                        const n = await onSwapLatMasks();
+                                        setLatMaskNote(`Swapped A and B on ${n} tile(s).`);
+                                    }}
+                                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30 text-white text-[10px] font-bold transition-all"
+                                    title="Swap group A and group B on the selected LAT tiles"
+                                >
+                                    Swap A/B
+                                </button>
+                            </div>
+                            {latMaskNote && <div className="text-[10px] text-emerald-300">{latMaskNote}</div>}
+                        </div>
                         {hasLatMaskTiles && (
                             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 space-y-2">
                                 <div className="text-[10px] font-black uppercase tracking-widest text-emerald-300">LAT templates found</div>

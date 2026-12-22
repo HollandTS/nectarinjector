@@ -157,12 +157,19 @@ export class TmpParser {
     const cx16le = dv.getUint16(2, true);
     const cy16le = dv.getUint16(4, true);
 
-    if ((cx32le === 48 && cy32le === 24) || (cx32le === 60 && cy32le === 30) || (cx32le === 48 && cy32le === 96) || (cx32le === 96 && cy32le === 48)) {
+    if (cx32le === 48 && cy32le === 96) {
+        // "OpenTS 48x96" headers describe a 96 px wide, 48 px high diamond (same as Theater Glazer).
+        cblocks_x = cblocks_x_val;
+        cblocks_y = cblocks_y_val;
+        cx = 96;
+        cy = 48;
+    } else if ((cx32le === 48 && cy32le === 24) || (cx32le === 60 && cy32le === 30) || (cx32le === 96 && cy32le === 48)) {
         cblocks_x = cblocks_x_val;
         cblocks_y = cblocks_y_val;
         cx = cx32le;
         cy = cy32le;
-    } else if ((cx16le === 48 && cy16le === 24) || (cx16le === 60 && cy16le === 30)) {
+    } else if (false && ((cx16le === 48 && cy16le === 24) || (cx16le === 60 && cy16le === 30))) {
+        // Disabled: matched SHP files, never a real TD/RA1 template (those are 24x24).
         // Red Alert 1 / Tiberian Dawn variant detect
         cblocks_x = dv.getUint16(6, true);
         cblocks_y = 1;
@@ -265,7 +272,9 @@ export class TmpParser {
             has_extra_data: (dv.getUint8(offset + 36) & 0x01) !== 0,
             has_z_data: (dv.getUint8(offset + 36) & 0x02) !== 0,
             has_damaged_data: (dv.getUint8(offset + 36) & 0x04) !== 0,
-            is_fully_transparent: (dv.getUint8(offset + 36) & 0x08) !== 0,
+            // Bit 0x08 is not a real flag in vanilla files (MSVC fill bytes 0xCD..; set on every
+            // vanilla tile). Index 0 in a base diamond is always drawn as a hole (see renderer).
+            is_fully_transparent: true,
           };
           dataOffset = offset + 52;
       }
@@ -290,7 +299,8 @@ export class TmpParser {
               const zStart = header.z_ofs > 0 ? offset + header.z_ofs : currentPtr;
               if (zStart + diamondSize <= buffer.byteLength) {
                   zData = this.decodeTileDiamond(u8.slice(zStart, zStart + diamondSize), cx, cy);
-                  if (header.z_ofs === 0) currentPtr += diamondSize;
+                  // Damaged data (if any) follows the z-data in the file.
+                  currentPtr = Math.max(currentPtr, zStart + diamondSize);
               }
           }
 
@@ -719,6 +729,8 @@ export class TmpParser {
       dv.setInt32(startOfTile + 32, h.cy_extra, true);
       
       let computedFlags = h.flags;
+      // Damaged data is never written, so never claim it is there.
+      computedFlags &= ~0x04;
       if (extraOfs > 0) computedFlags |= 0x01;
       else computedFlags &= ~0x01;
       if (zOfs > 0) computedFlags |= 0x02;
@@ -852,7 +864,9 @@ export class TmpParser {
 
                 // In OpenTS Draw_Tile, base diamond pixels are solid spans within _tilemask,
                 // except when a tile slot is explicitly flagged transparent and uses palette index 0.
-                if (palIdx === 0 && h.is_fully_transparent) continue;
+                // Index 0 is a hole (vanilla files all carry the junk 0x08 bit, so this matches how
+                // they always looked here; app-made tiles now behave the same way).
+                if (palIdx === 0) continue;
 
                 if (useZ && tile.zData) {
                     const pixelDepth = baseDepth + tile.zData[srcIdx];

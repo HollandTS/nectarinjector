@@ -2,12 +2,59 @@
 import { GoogleGenAI, Type, GenerateContentResponse, Modality } from "@google/genai";
 import type { CanvasImage } from '../types';
 
-const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
-if (!apiKey) {
-    console.warn("GEMINI_API_KEY or API_KEY environment variable not set. AI features will not work.");
-}
+// The Gemini API key is NOT built into the site any more (a built-in key can be read by anyone
+// who opens the page). It is asked for the first time you use an AI feature and kept only in
+// this browser (localStorage). Clear it with clearGeminiApiKey() or the "Change AI key" prompt.
+const GEMINI_KEY_STORAGE = 'nectar.geminiApiKey';
 
-const ai = new GoogleGenAI({ apiKey: apiKey! });
+export const getGeminiApiKey = (): string | null => {
+    try { return localStorage.getItem(GEMINI_KEY_STORAGE); } catch { return null; }
+};
+
+export const setGeminiApiKey = (key: string | null) => {
+    try {
+        if (key && key.trim()) localStorage.setItem(GEMINI_KEY_STORAGE, key.trim());
+        else localStorage.removeItem(GEMINI_KEY_STORAGE);
+    } catch { /* storage blocked */ }
+    cachedAi = null;
+};
+
+export const clearGeminiApiKey = () => setGeminiApiKey(null);
+
+let cachedAi: GoogleGenAI | null = null;
+let cachedKey: string | null = null;
+
+const getAi = (): GoogleGenAI => {
+    let key = getGeminiApiKey();
+    if (!key) {
+        const entered = typeof window !== 'undefined'
+            ? window.prompt('Paste your Gemini API key to use AI features.\nIt is kept only in this browser and is not sent anywhere except Google.')
+            : null;
+        if (!entered || !entered.trim()) {
+            throw new Error('No Gemini API key set. AI features need your own key.');
+        }
+        setGeminiApiKey(entered);
+        key = entered.trim();
+    }
+    if (!cachedAi || cachedKey !== key) {
+        cachedAi = new GoogleGenAI({ apiKey: key });
+        cachedKey = key;
+    }
+    return cachedAi;
+};
+
+// Calls Gemini; if Google says the key is wrong, forget it so the next try asks again.
+const generateWithKey = async (params: Parameters<GoogleGenAI['models']['generateContent']>[0]): Promise<GenerateContentResponse> => {
+    try {
+        return await getAi().models.generateContent(params);
+    } catch (err: any) {
+        const msg = String(err?.message || err || '');
+        if (/API[_ ]?KEY|api key|PERMISSION_DENIED|UNAUTHENTICATED|\b401\b|\b403\b/i.test(msg)) {
+            clearGeminiApiKey();
+        }
+        throw err;
+    }
+};
 
 const resizeImage = (base64: string, maxWidth: number = 1024, maxHeight: number = 1024): Promise<string> => {
     return new Promise((resolve) => {
@@ -51,7 +98,7 @@ export const generateOverlayFromPrompt = async (prompt: string, canvasImageBase6
             text: `Instruction: "${prompt}". Analyze the provided image which is a canvas containing other images. Based on the instruction, generate a new image that can be used as an overlay. The output should be a PNG image with a transparent background, matching the dimensions of the input image, and containing ONLY the elements described in the instruction, positioned appropriately relative to the content of the input image.`,
         };
 
-        const response: GenerateContentResponse = await ai.models.generateContent({
+        const response: GenerateContentResponse = await generateWithKey({
             model: 'gemini-3.1-flash-lite-image',
             contents: {
                 parts: [imagePart, textPart],
@@ -75,7 +122,7 @@ export const generateOverlayFromPrompt = async (prompt: string, canvasImageBase6
 
 export const generateSeamlessTexture = async (prompt: string): Promise<string> => {
     try {
-        const response: GenerateContentResponse = await ai.models.generateContent({
+        const response: GenerateContentResponse = await generateWithKey({
             model: 'gemini-3.1-flash-lite-image',
             contents: [{
                 parts: [
@@ -114,7 +161,7 @@ export const generateSimilarTexture = async (imageBase64: string): Promise<strin
             },
         };
 
-        const response: GenerateContentResponse = await ai.models.generateContent({
+        const response: GenerateContentResponse = await generateWithKey({
             model: 'gemini-3.1-flash-lite-image',
             contents: {
                 parts: [
@@ -163,7 +210,7 @@ export const getLayoutCommand = async (prompt: string, images: (CanvasImage & { 
     const fullPrompt = `User command: "${prompt}". \n Current state: ${JSON.stringify({ canvas: canvasDimensions, images: imageInfo })}`;
     
     try {
-        const response: GenerateContentResponse = await ai.models.generateContent({
+        const response: GenerateContentResponse = await generateWithKey({
             model: "gemini-3-pro-preview",
             contents: fullPrompt,
             config: {
@@ -252,7 +299,7 @@ export const generateDepthToImageOverlay = async (prompt: string, imageBase64: s
 
         parts.push({ text: instructionText });
 
-        const response: GenerateContentResponse = await ai.models.generateContent({
+        const response: GenerateContentResponse = await generateWithKey({
             model: 'gemini-3.1-flash-lite-image',
             contents: {
                 parts: parts

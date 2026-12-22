@@ -51,7 +51,7 @@ export function generateExtraImageZData(
     relXExtra: number,
     cx: number,
     cy: number,
-    mode: ExtraZMode = 'blit_cpp_gradient',
+    mode: ExtraZMode = 'smart_column',
     customZ: number = 23,
     existingExtraZ?: Uint8Array | null
 ): Uint8Array {
@@ -175,7 +175,7 @@ export function repairTileExtraAndBaseZ(tile: Tile): Tile {
                 relX,
                 tile.cx,
                 tile.cy,
-                'blit_cpp_gradient'
+                'smart_column' // vanilla TS extra-z is constant down each column
             );
         } else {
             for (let i = 0; i < newExtraZData.length; i++) {
@@ -192,7 +192,7 @@ export function repairTileExtraAndBaseZ(tile: Tile): Tile {
                 relX,
                 tile.cx,
                 tile.cy,
-                'blit_cpp_gradient'
+                'smart_column' // vanilla TS extra-z is constant down each column
             );
             for (let i = 0; i < newExtraZData.length; i++) {
                 if (tile.extraImageData[i] !== 0 && newExtraZData[i] === 0) {

@@ -178,7 +178,7 @@ export async function applyExtraTemplateToTile(
             relX,
             tile.cx,
             tile.cy,
-            'blit_cpp_gradient'
+            'smart_column' // vanilla TS extra-z is constant down each column
         );
 
         return repairTileExtraAndBaseZ({

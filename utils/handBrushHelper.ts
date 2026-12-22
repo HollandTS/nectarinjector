@@ -315,7 +315,18 @@ export async function applyHandBrushToTiles(
         if (!curTileImg) continue;
 
         tCtx.imageSmoothingEnabled = false;
-        tCtx.drawImage(curTileImg, 0, 0);
+        // Paint on the tile as it is shown: a flipped tile is drawn flipped here and flipped
+        // back when stored, so the dab lands where you clicked (it used to land mirrored).
+        const tileFlipH = !!tile.flipH, tileFlipV = !!tile.flipV;
+        if (tileFlipH || tileFlipV) {
+            tCtx.save();
+            tCtx.translate(tileFlipH ? tile.width : 0, tileFlipV ? tile.height : 0);
+            tCtx.scale(tileFlipH ? -1 : 1, tileFlipV ? -1 : 1);
+            tCtx.drawImage(curTileImg, 0, 0);
+            tCtx.restore();
+        } else {
+            tCtx.drawImage(curTileImg, 0, 0);
+        }
 
         const offsetX = stampLeft - tileLeft;
         const offsetY = stampTop - tileTop;
@@ -411,7 +422,18 @@ export async function applyHandBrushToTiles(
             }
         }
 
-        const newSrc = tileCanvas.toDataURL('image/png');
+        let outCanvas: HTMLCanvasElement = tileCanvas;
+        if (tileFlipH || tileFlipV) {
+            outCanvas = document.createElement('canvas');
+            outCanvas.width = tile.width;
+            outCanvas.height = tile.height;
+            const oCtx = outCanvas.getContext('2d')!;
+            oCtx.imageSmoothingEnabled = false;
+            oCtx.translate(tileFlipH ? tile.width : 0, tileFlipV ? tile.height : 0);
+            oCtx.scale(tileFlipH ? -1 : 1, tileFlipV ? -1 : 1);
+            oCtx.drawImage(tileCanvas, 0, 0);
+        }
+        const newSrc = outCanvas.toDataURL('image/png');
         updatedImages[i] = {
             ...tile,
             src: newSrc,

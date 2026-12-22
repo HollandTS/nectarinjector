@@ -49,7 +49,7 @@ export const DEFAULT_PBR_GENERATOR_SETTINGS: PbrGeneratorSettings = {
     roughnessEdgeWear: 20,
     roughnessInvert: true,
 
-    metallicEnabled: true,
+    metallicEnabled: false, // off by default: terrain is not metal (bright grass and sand looked metallic)
     metallicBase: -40,
     metallicContrast: 160,
     metallicThreshold: 55,

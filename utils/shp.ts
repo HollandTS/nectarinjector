@@ -153,6 +153,19 @@ export function isValidShpBuffer(buffer: ArrayBuffer): boolean {
     return true;
 }
 
+function decodeLengthPrefixedRows(u8: Uint8Array, start: number, w: number, h: number): Uint8Array {
+    const out = new Uint8Array(w * h);
+    let p = start;
+    for (let y = 0; y < h; y++) {
+        if (p + 2 > u8.length) break;
+        const lineLen = u8[p] | (u8[p + 1] << 8);
+        const count = Math.max(0, Math.min(w, lineLen - 2, u8.length - (p + 2)));
+        out.set(u8.subarray(p + 2, p + 2 + count), y * w);
+        p += Math.max(2, lineLen);
+    }
+    return out;
+}
+
 /**
  * Parses a TS/RA2/OpenTS Format 80 SHP binary buffer into a ShpFile structure.
  * Automatically handles uncompressed (mode 0), scanline RLE (mode 2), and RLE Zero (mode 3),
@@ -189,8 +202,9 @@ export function parseShpBuffer(buffer: ArrayBuffer): ShpFile | null {
             // Format 80 RLE Zero
             data = decodeRLEZero(u8, fileOffset, w, h);
         } else if (compressionMode === 2) {
-            // Format 40 / scanline RLE with length prefix
-            data = decodeRLEZero(u8, fileOffset, w, h);
+            // TS SHP mode 2: each line = 2-byte line length (including these 2 bytes) + raw pixels.
+            // No zero-run packing here (that is mode 3), so a 0 byte is just a transparent pixel.
+            data = decodeLengthPrefixedRows(u8, fileOffset, w, h);
         } else {
             // Mode 0 / Uncompressed raw 8-bit index array
             data = new Uint8Array(w * h);

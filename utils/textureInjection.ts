@@ -550,6 +550,25 @@ function boxBlur(data: Uint8ClampedArray, width: number, height: number, radius:
     return result;
 }
 
+const drawImageFlipped = (
+    c: CanvasRenderingContext2D,
+    img: CanvasImageSource,
+    w: number,
+    h: number,
+    flipH: boolean,
+    flipV: boolean
+) => {
+    if (!flipH && !flipV) {
+        c.drawImage(img, 0, 0);
+        return;
+    }
+    c.save();
+    c.translate(flipH ? w : 0, flipV ? h : 0);
+    c.scale(flipH ? -1 : 1, flipV ? -1 : 1);
+    c.drawImage(img, 0, 0);
+    c.restore();
+};
+
 export const bakeOverlaysToTile = async (
     image: CanvasImage,
     localOverlays: ProjectOverlay[],
@@ -669,7 +688,9 @@ export const bakeOverlaysToTile = async (
         
         // Draw starting point (Cumulative base) without subpixel blurring
         ctx.imageSmoothingEnabled = false;
-        ctx.drawImage(currentVisualImg, 0, 0);
+        // Draw the tile as it is shown (flipped tiles flipped), so baking keeps the flip in the
+        // pixels; callers then clear the flip flags.
+        drawImageFlipped(ctx, currentVisualImg, image.width, image.height, !!image.flipH, !!image.flipV);
 
         // Get mask reference data from CURRENT visual source, or from the tile's fixed LAT mask
         // (palette independent and never changed by a bake, so injection can be redone).
@@ -677,7 +698,7 @@ export const bakeOverlaysToTile = async (
         const refCtx = refCanvas.getContext('2d', { willReadFrequently: true })!;
         refCtx.imageSmoothingEnabled = false;
         const latMaskImg = image.injectionMaskSrc ? await loadImage(image.injectionMaskSrc) : null;
-        refCtx.drawImage(latMaskImg && latMaskImg.width === image.width && latMaskImg.height === image.height ? latMaskImg : currentVisualImg, 0, 0);
+        drawImageFlipped(refCtx, latMaskImg && latMaskImg.width === image.width && latMaskImg.height === image.height ? latMaskImg : currentVisualImg, image.width, image.height, !!image.flipH, !!image.flipV);
 
         // Apply transparency key for PNG tiles
         if (localTransparencyColor && !image.tmpBuffer) {
@@ -753,7 +774,7 @@ export const bakeOverlaysToTile = async (
                     if (f.depthSettings.depthOverlayId === 'base') {
                         const dCanvas = getCanvas(image.width, image.height);
                         const dCtx = dCanvas.getContext('2d', { willReadFrequently: true })!;
-                        dCtx.drawImage(originalRefImg, 0, 0);
+                        drawImageFlipped(dCtx, originalRefImg, image.width, image.height, !!image.flipH, !!image.flipV);
                         depthPixels = dCtx.getImageData(0, 0, canvas.width, canvas.height).data;
                         releaseCanvas(dCanvas);
                     } else if (f.depthSettings.depthOverlayId) {
@@ -935,7 +956,7 @@ export const bakeOverlaysToTile = async (
                     // Get original pixels
                     const origCanvas = getCanvas(image.width, image.height);
                     const origCtx = origCanvas.getContext('2d')!;
-                    origCtx.drawImage(originalRefImg, 0, 0);
+                    drawImageFlipped(origCtx, originalRefImg, image.width, image.height, !!image.flipH, !!image.flipV);
                     const origPixels = origCtx.getImageData(0, 0, canvas.width, canvas.height).data;
                     releaseCanvas(origCanvas);
                     

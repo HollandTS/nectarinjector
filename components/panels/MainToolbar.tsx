@@ -48,10 +48,12 @@ interface MainToolbarProps {
     isLatLoading?: boolean;
     isHandBrushOpen?: boolean;
     onToggleHandBrush?: () => void;
+    showTheater?: boolean;
+    onToggleTheater?: () => void;
 }
 
 export const MainToolbar: React.FC<MainToolbarProps> = ({
-    onFlip, handleNudge, onPackIsometric, onColorPack, setShowTextureInjection, showTextureInjection, onGenerateTexture, onLoadTexture, onLoadOverlay, isThreeDMode, setIsThreeDMode, showThreeDObjects, setShowThreeDObjects, isSnapEnabled, setIsSnapEnabled, onOpenStampTool, isStampToolOpen, previewMaskId, setPreviewMaskId, activeOverlayId, onOpenDepthToImage, selectedImageCount, showLayers, setShowLayers, showIsotilesWindow, setShowIsotilesWindow, showSceneOrganizer = false, setShowSceneOrganizer, showSeamlessMaker = false, setShowSeamlessMaker, activeControlType, setActiveControlType, isControlIsolated, setIsControlIsolated, onSelectLatOption, isLatLoading, isHandBrushOpen = false, onToggleHandBrush
+    onFlip, handleNudge, onPackIsometric, onColorPack, setShowTextureInjection, showTextureInjection, onGenerateTexture, onLoadTexture, onLoadOverlay, isThreeDMode, setIsThreeDMode, showThreeDObjects, setShowThreeDObjects, isSnapEnabled, setIsSnapEnabled, onOpenStampTool, isStampToolOpen, previewMaskId, setPreviewMaskId, activeOverlayId, onOpenDepthToImage, selectedImageCount, showLayers, setShowLayers, showIsotilesWindow, setShowIsotilesWindow, showSceneOrganizer = false, setShowSceneOrganizer, showSeamlessMaker = false, setShowSeamlessMaker, activeControlType, setActiveControlType, isControlIsolated, setIsControlIsolated, onSelectLatOption, isLatLoading, isHandBrushOpen = false, onToggleHandBrush, showTheater = false, onToggleTheater
 }) => {
     const [isAiGenOpen, setIsAiGenOpen] = useState(false);
     const [texPrompt, setTexPrompt] = useState('mossy stone');
@@ -274,6 +276,20 @@ export const MainToolbar: React.FC<MainToolbarProps> = ({
                 </ToolbarButton>
                 {onSelectLatOption && (
                     <LatsMenu onSelectOption={onSelectLatOption} isLoading={isLatLoading} />
+                )}
+                {onToggleTheater && (
+                    <ToolbarButton
+                        onClick={onToggleTheater}
+                        title="Theater: every TS temperate tile set by module, and your materials"
+                        className={`px-2 py-1 flex items-center gap-1 ${
+                            showTheater
+                                ? 'bg-sky-500/25 text-sky-300 border-sky-500/60 shadow-md'
+                                : 'text-sky-400/90 hover:text-white'
+                        }`}
+                    >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 7l9-4 9 4-9 4-9-4zm0 5l9 4 9-4M3 17l9 4 9-4" /></svg>
+                        <span className="text-[8px] font-black uppercase tracking-wider">Theater</span>
+                    </ToolbarButton>
                 )}
                 
                 <div className="w-[1px] h-6 bg-slate-700/50"></div>

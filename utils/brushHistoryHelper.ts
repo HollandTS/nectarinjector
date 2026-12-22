@@ -21,7 +21,7 @@ export function buildBrushHistoryEntry(
         if (before && after && before.src !== after.src) {
             snapshots.push({
                 tileId: id,
-                tileName: after.filename || before.name || 'Tile',
+                tileName: after.name || before.name || 'Tile',
                 beforeSrc: before.src,
                 afterSrc: after.src,
             });

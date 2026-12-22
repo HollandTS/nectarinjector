@@ -1,13 +1,13 @@
 import { CanvasImage, GridType, ActiveGridType } from '../types';
 import { parseTmpFile, renderTmpToPng, getTmpMinOffsets, PaletteColor, loadDefaultPalette, isValidWwTmp } from '../utils/westwoodTmpParser';
-import { renderLatMaskSrc } from '../utils/latMaskHelper';
+import { renderLatMaskSrc, detectLatIndices } from '../utils/latMaskHelper';
 
 export type LatOption =
     | 'clear'
     | "glat's - green"
     | 'clat - ruff'
     | 'blat - blue'
-    | 'sandy - sand'
+    | 'slat - sandy'
     | 'plat - pvclr';
 
 export const LAT_OPTIONS: LatOption[] = [
@@ -15,7 +15,7 @@ export const LAT_OPTIONS: LatOption[] = [
     "glat's - green",
     'clat - ruff',
     'blat - blue',
-    'sandy - sand',
+    'slat - sandy',
     'plat - pvclr',
 ];
 
@@ -52,8 +52,9 @@ export function getRenamedFileName(originalName: string, option: LatOption): str
     if (option === 'blat - blue') {
         return originalName.replace(/glat/gi, 'blat').replace(/green/gi, 'blue');
     }
-    if (option === 'sandy - sand') {
-        return originalName.replace(/glat/gi, 'sandy').replace(/green/gi, 'sand');
+    if (option === 'slat - sandy') {
+        // Vanilla TS: slat01..16 are the sand LATs, sandy01 (+a..g) is the sand base tile.
+        return originalName.replace(/glat/gi, 'slat').replace(/green/gi, 'sandy');
     }
     if (option === 'plat - pvclr') {
         return originalName.replace(/glat/gi, 'plat').replace(/green/gi, 'pvclr');
@@ -65,7 +66,10 @@ const GITHUB_LATS_BASE = 'https://raw.githubusercontent.com/HollandTS/Tile_Canva
 const GITHUB_TS_TILES_BASE = 'https://raw.githubusercontent.com/HollandTS/Tile_Canvas_Pro/main/TS_tiles';
 
 async function fetchLatFileBuffer(folder: 'TS' | 'RA2' | 'OPENTS', fileName: string): Promise<ArrayBuffer> {
+    // LATS now ships inside the site build (public/LATS), so use the site's base path first.
+    const base = (import.meta as any).env?.BASE_URL || '/';
     const candidateUrls = [
+        `${base}LATS/${folder}/${fileName}`,
         `/LATS/${folder}/${fileName}?raw=1`,
         `/LATS/${folder}/${fileName}`,
         `${GITHUB_LATS_BASE}/${folder}/${fileName}`,
@@ -105,12 +109,17 @@ export async function loadLatsIntoImages(
         ? LAT_FILE_NAMES.filter(f => f.toLowerCase().startsWith('green'))
         : LAT_FILE_NAMES;
 
-    // Load and process target files in parallel
-    const filePromises = targetFileNames.map(async (fileName, index) => {
+    // Load and parse all target files first, so the two LAT palette indices can be found from
+    // the files themselves (normally 96 = new ground, 127 = base ground).
+    const parsedFiles = await Promise.all(targetFileNames.map(async (fileName) => {
         const buffer = await fetchLatFileBuffer(folder, fileName);
-        const parsedTmp = parseTmpFile(buffer);
+        return { fileName, buffer, parsedTmp: parseTmpFile(buffer) };
+    }));
+    const latIdx = detectLatIndices(parsedFiles.map(p => ({ name: p.fileName, parsed: p.parsedTmp })));
+
+    const filePromises = parsedFiles.map(async ({ fileName, buffer, parsedTmp }, index) => {
         const rendered = renderTmpToPng(parsedTmp, effectivePalette);
-        const injectionMaskSrc = renderLatMaskSrc(parsedTmp, effectivePalette);
+        const injectionMaskSrc = renderLatMaskSrc(parsedTmp, effectivePalette, latIdx.newIndex, latIdx.baseIndex);
         const offsets = getTmpMinOffsets(parsedTmp);
         const renamedName = getRenamedFileName(fileName, option);
 

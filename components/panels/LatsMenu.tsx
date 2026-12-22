@@ -41,8 +41,8 @@ export const LatsMenu: React.FC<LatsMenuProps> = ({ onSelectOption, isLoading = 
         <div className="relative inline-block" ref={menuRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                title="LATS"
-                className={`p-2 rounded-lg border transition-all flex items-center justify-center ${
+                title="Load LAT templates (clear, rough, sand, green, blue, pavement) to inject textures into"
+                className={`p-2 rounded-lg border transition-all flex flex-col items-center justify-center gap-0.5 ${
                     isOpen 
                         ? 'bg-amber-500/20 text-amber-400 border-amber-500/60 shadow-lg shadow-amber-950/30' 
                         : 'bg-[#21262d] hover:bg-[#30363d] text-slate-300 hover:text-white border-slate-700/60'
@@ -55,6 +55,7 @@ export const LatsMenu: React.FC<LatsMenuProps> = ({ onSelectOption, isLoading = 
                     <circle cx="9.5" cy="8" r="1.5" fill="currentColor" stroke="none" />
                     <circle cx="14.5" cy="16" r="1.5" fill="currentColor" stroke="none" />
                 </svg>
+                <span className="text-[8px] font-black uppercase tracking-wider leading-none">LATs</span>
             </button>
 
             {isOpen && (

@@ -83,7 +83,11 @@ export function isValidWwTmp(buffer: any): boolean {
         const cy16le = view.getUint16(4, true);
         
         const is32Bit = (cx === 48 && cy === 24) || (cx === 60 && cy === 30) || (cx === 48 && cy === 96) || (cx === 96 && cy === 48);
-        const is16Bit = (cx16le === 48 && cy16le === 24) || (cx16le === 60 && cy16le === 30);
+        // The old "16-bit RA1/TD" check matched SHP files with a 48x24 or 60x30 canvas (bytes
+        // 2..5 of an SHP), which were then read as broken TMPs. Real TD/RA1 templates are 24x24
+        // and use another layout, so this check is off.
+        void cx16le; void cy16le;
+        const is16Bit = false;
         
         if (!is32Bit && !is16Bit) {
             return false;
@@ -171,9 +175,10 @@ export function updateTmpFileFromCanvas(canvas: HTMLCanvasElement, tmpFile: TmpF
                     const a = pixels[idx + 3];
                     
                     if (a < 128) {
+                        // A hole that was already index 0 in the original tile stays a hole (0).
                         // User requirement: If isotiles are exported while they have transparency from this brush,
                         // turn black (closest to black in the pal automatically)
-                        baseRect[bIdx] = getClosestIndex(0, 0, 0, 255);
+                        baseRect[bIdx] = origBase && origBase[bIdx] === 0 ? 0 : getClosestIndex(0, 0, 0, 255);
                     } else {
                         // Preserve exact original palette index if the pixel color still matches its original palette entry
                         const origPalIdx = origBase ? origBase[bIdx] : 0;
@@ -196,6 +201,28 @@ export function updateTmpFileFromCanvas(canvas: HTMLCanvasElement, tmpFile: TmpF
             }
         }
         tile.data = baseRect;
+
+        // Radar (minimap) colours: average of the left and right half of the new base diamond,
+        // so the minimap shows the new art instead of the old vanilla colours.
+        {
+            let lr = 0, lg = 0, lb = 0, ln = 0, rr = 0, rg = 0, rb = 0, rn = 0;
+            for (let py = 0; py < tileH; py++) {
+                for (let px = 0; px < tileW; px++) {
+                    const v = baseRect[py * tileW + px];
+                    if (!v || !isInsideOpenTsDiamond(px, py, tileW, tileH)) continue;
+                    const c = palette[v];
+                    if (!c) continue;
+                    if (px < tileW / 2) { lr += c.r; lg += c.g; lb += c.b; ln++; }
+                    else { rr += c.r; rg += c.g; rb += c.b; rn++; }
+                }
+            }
+            if (ln > 0 && rn > 0) {
+                h.radar_colors = [
+                    Math.round(lr / ln), Math.round(lg / ln), Math.round(lb / ln),
+                    Math.round(rr / rn), Math.round(rg / rn), Math.round(rb / rn),
+                ];
+            }
+        }
 
         // 2. Update Extra Data pixels (preserving original ExtraImage silhouette where index == 0)
         if (h.has_extra_data && tile.extraImageData) {

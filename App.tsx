@@ -18,9 +18,12 @@ import { applyContourEffect, applySharpen, applyPixelNoise, applyPixelFilters, a
 import { bakeOverlaysToTile, clearImageCache, loadImage, renderOverlayToCanvas } from './utils/textureInjection';
 import { saveProject, loadProject, ProjectData } from './src/services/projectService';
 import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
+import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
+import { loadStockTilesAsImages } from './utils/stockTiles';
+import type { TheaterVariant } from './utils/theaterCatalog';
 import JSZip from 'jszip';
 import { loadDefaultPalette, parsePalFile, parseTmpFile, renderTmpToPng, isValidWwTmp, isValidWwPal, PaletteColor as WwPaletteColor, getTmpMinOffsets, updateTmpFileFromCanvas } from './utils/westwoodTmpParser';
-import { isLatTemplateTmp, renderLatMaskSrc } from './utils/latMaskHelper';
+import { latIndicesForTmp, renderLatMaskSrc } from './utils/latMaskHelper';
 import { TmpParser } from './utils/formats';
 import { detectGridTypeForTmp, detectGridTypeForWidth } from './utils/opentsUtils';
 import { useLatHandler } from './utils/useLatHandler';
@@ -118,6 +121,8 @@ const App: React.FC = () => {
     
     // Transition Stamp States
     const [stamps, setStamps] = useState<TransitionStamp[]>([]);
+    const [showTheater, setShowTheater] = useState(false);
+    const [theaterMaterials, setTheaterMaterials] = useState<TheaterMaterials>({});
     const [activeStampId, setActiveStampId] = useState<string | null>(null);
     const [isStampToolOpen, setIsStampToolOpen] = useState(false);
     const [toolMode, setToolMode] = useState<ToolMode>('SELECT');
@@ -305,11 +310,13 @@ const App: React.FC = () => {
         const di = tile.gridX - centerIso.i;
         const dj = tile.gridY - centerIso.j;
         
-        const scale = (74.8 / CANVAS_HEIGHT) * (config.height);
+        // One tile cell in 3D world units (same as layer-to-plane): (74.8 / H) * cellH * sqrt(2).
+        // The 3D camera puts +X along the grid's i direction (right-down) and +Z along j.
+        const scale = (74.8 / CANVAS_HEIGHT) * (config.height) * Math.SQRT2;
         
         // Offset to align with tile center (0.5, 0.5 in grid units)
-        const threeDZ = (di + 0.5) * scale;
-        const threeDX = (dj + 0.5) * scale;
+        const threeDX = (di + 0.5) * scale;
+        const threeDZ = (dj + 0.5) * scale;
 
         const deltaX = threeDX - primaryObj.position.x;
         const deltaZ = threeDZ - primaryObj.position.z;
@@ -395,7 +402,8 @@ const App: React.FC = () => {
                             setTransparencyColor({ r: 0, g: 0, b: 0, a: 0 });
                             
                             const offsets = getTmpMinOffsets(parsedTmp);
-                            const injectionMaskSrc = isLatTemplateTmp(parsedTmp) ? renderLatMaskSrc(parsedTmp, currentPalette) : undefined;
+                            const latIdx = latIndicesForTmp(parsedTmp, currentPalette);
+                            const injectionMaskSrc = latIdx ? renderLatMaskSrc(parsedTmp, currentPalette, latIdx.newIndex, latIdx.baseIndex) : undefined;
                             newImages.push({
                                 id: `img-${nextId.current++}`,
                                 injectionMaskSrc,
@@ -482,7 +490,18 @@ const App: React.FC = () => {
             
             let detectedGridType = gridType;
             if (anyTmp && newImages[0]) {
-                detectedGridType = detectGridTypeForWidth(newImages[0].width, gridType);
+                // Use the TMP's own cell size, not the picture width (a TS tile set 96 px wide
+                // was wrongly switched to OpenTS before).
+                const firstTmp = newImages.find(im => im.tmpBuffer);
+                let fromHeader: GridType | null = null;
+                try {
+                    if (firstTmp?.tmpBuffer) {
+                        const buf = firstTmp.tmpBuffer instanceof ArrayBuffer ? firstTmp.tmpBuffer : (firstTmp.tmpBuffer as any).buffer;
+                        const dv = new DataView(buf);
+                        fromHeader = detectGridTypeForTmp(dv.getInt32(8, true), dv.getInt32(12, true), firstTmp.name, gridType);
+                    }
+                } catch { fromHeader = null; }
+                detectedGridType = fromHeader || detectGridTypeForWidth(newImages[0].width, gridType);
             }
             
             const config = GRID_CONFIGS[detectedGridType] || { width: 48, height: 24 };
@@ -1161,13 +1180,13 @@ const App: React.FC = () => {
     const autosaveReady = useRef(false); // no autosave until the restore question is answered
     const [autosaveOffer, setAutosaveOffer] = useState<AutosaveRecord | null>(null);
     const [lastAutosaveAt, setLastAutosaveAt] = useState<number | null>(null);
-    const autosaveStateRef = useRef({ images, overlays, threeDObjects, gridType, lastActiveGrid, transparencyColor, tolerance, zoom, overlayOpacity, overlayLayer, activePalette, stamps, templateName, isLoading });
-    autosaveStateRef.current = { images, overlays, threeDObjects, gridType, lastActiveGrid, transparencyColor, tolerance, zoom, overlayOpacity, overlayLayer, activePalette, stamps, templateName, isLoading };
+    const autosaveStateRef = useRef({ images, overlays, threeDObjects, gridType, lastActiveGrid, transparencyColor, tolerance, zoom, overlayOpacity, overlayLayer, activePalette, stamps, templateName, isLoading, theaterMaterials });
+    autosaveStateRef.current = { images, overlays, threeDObjects, gridType, lastActiveGrid, transparencyColor, tolerance, zoom, overlayOpacity, overlayLayer, activePalette, stamps, templateName, isLoading, theaterMaterials };
 
     useEffect(() => {
         autosaveChangeCount.current++;
         autosaveLastChangeAt.current = Date.now();
-    }, [images, overlays, threeDObjects, stamps, activePalette]);
+    }, [images, overlays, threeDObjects, stamps, activePalette, theaterMaterials]);
 
     useEffect(() => {
         let cancelled = false;
@@ -1209,6 +1228,7 @@ const App: React.FC = () => {
                     overlayLayer: st.overlayLayer,
                     palette: st.activePalette || undefined,
                     stamps: st.stamps,
+                    theaterMaterials: st.theaterMaterials,
                     timestamp: Date.now()
                 };
                 const blob = await saveProject(data);
@@ -1261,6 +1281,7 @@ const App: React.FC = () => {
                 overlayLayer,
                 palette: activePalette || undefined,
                 stamps,
+                theaterMaterials,
                 timestamp: Date.now()
             };
 
@@ -1459,6 +1480,11 @@ const App: React.FC = () => {
                 if (project.overlayOpacity) setOverlayOpacity(project.overlayOpacity);
                 if (project.overlayLayer) setOverlayLayer(project.overlayLayer);
                 if (project.stamps) setStamps(project.stamps);
+                const loadedMaterials: TheaterMaterials = {};
+                Object.entries(project.theaterMaterials || {}).forEach(([slot, ovId]) => {
+                    (loadedMaterials as any)[slot] = ovId ? (overlayIdMap.get(ovId) || ovId) : null;
+                });
+                setTheaterMaterials(loadedMaterials);
             } else {
                 // Merge into existing - RE-ID to avoid key collisions
                 pushToHistory(images, threeDObjects, overlays);
@@ -1794,6 +1820,7 @@ const App: React.FC = () => {
             }
 
             const zip = new JSZip();
+            const failedTmpExports: string[] = [];
             const palette = getLoadedPalette() || activePalette || await loadDefaultPalette();
 
             // Include the active .pal file in the exported ZIP so external viewers/games use the exact custom palette
@@ -1838,9 +1865,12 @@ const App: React.FC = () => {
                         zip.file(image.name, arrayBuffer);
                     } catch (err: any) {
                         console.error(`Failed compiling tile ${image.name} back to .tmp format:`, err);
-                        // Fallback to write PNG so we don't block entire export, but preserve original filename extension
+                        // Never write PNG bytes under a .tem name (the game would get a broken file).
+                        // Save it as a PNG with its own extension and list it as failed.
                         const base64Data = src.replace(/^data:image\/(png|jpg|jpeg);base64,/, "");
-                        zip.file(image.name, base64Data, { base64: true });
+                        const pngName = image.name.replace(/\.[^.]+$/, '') + '_FAILED.png';
+                        zip.file(pngName, base64Data, { base64: true });
+                        failedTmpExports.push(image.name);
                     }
                 } else {
                     let fName = image.name;
@@ -1914,6 +1944,10 @@ const App: React.FC = () => {
                     const base64Data = src.replace(/^data:image\/(png|jpg|jpeg);base64,/, "");
                     zip.file(fName, base64Data, { base64: true });
                 }
+            }
+            if (failedTmpExports.length > 0) {
+                zip.file('EXPORT_PROBLEMS.txt', `These tiles could not be written as game files and were saved as PNG instead:\r\n${failedTmpExports.join('\r\n')}\r\n`);
+                setError(`${failedTmpExports.length} tile(s) could not be saved as game files (saved as PNG, see EXPORT_PROBLEMS.txt in the zip): ${failedTmpExports.slice(0, 5).join(', ')}${failedTmpExports.length > 5 ? '...' : ''}`);
             }
             const content = await zip.generateAsync({ type: "blob" });
             const link = document.createElement("a");
@@ -2149,6 +2183,33 @@ const App: React.FC = () => {
         <div className="flex h-screen bg-slate-800 font-sans select-none overflow-hidden text-slate-200">
             {isLoading && <Loader message={isLoading} />}
 
+            <TheaterPanel
+                isOpen={showTheater}
+                onClose={() => setShowTheater(false)}
+                palette={activePalette}
+                overlays={overlays}
+                materials={theaterMaterials}
+                onChangeMaterials={setTheaterMaterials}
+                onPlaceFiles={async (variants: TheaterVariant[], label: string) => {
+                    if (gridType !== 'ts_full') handleSetGridType('ts_full');
+                    setIsLoading(`Loading ${label}...`);
+                    try {
+                        const res = await loadStockTilesAsImages(variants, activePalette, () => nextId.current++);
+                        if (res.images.length > 0) {
+                            setHeldImages(res.images);
+                            setSelectedImageIds(new Set());
+                        }
+                        if (res.failed.length > 0) {
+                            setError(`${res.failed.length} file(s) could not be loaded: ${res.failed.slice(0, 5).join(', ')}`);
+                        }
+                    } catch (e: any) {
+                        setError(`Could not load the set: ${e?.message || e}`);
+                    } finally {
+                        setIsLoading(null);
+                    }
+                }}
+            />
+
             {lastAutosaveAt && !autosaveOffer && (
                 <div className="fixed bottom-1 right-2 z-[9000] text-[10px] text-slate-500 pointer-events-none" title="Your work is kept in this browser and offered back after a refresh">
                     Autosaved {formatAutosaveTime(lastAutosaveAt)}
@@ -2343,6 +2404,8 @@ const App: React.FC = () => {
                         pushToHistory(images, threeDObjects, overlays);
                         setImages(newImages);
                     }}
+                    showTheater={showTheater}
+                    onToggleTheater={() => setShowTheater(v => !v)}
                     onImagesChange={(newImages, shouldPushHistory = true) => {
                         if (shouldPushHistory) {
                             pushToHistory(images, threeDObjects, overlays);

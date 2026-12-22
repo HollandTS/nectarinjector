@@ -20,6 +20,8 @@ export interface ProjectData {
     overlayOpacity: number;
     overlayLayer: 'front' | 'back';
     palette?: PaletteColor[];
+    /** Theater mode: which layer is used for each material slot (slot id -> overlay id). */
+    theaterMaterials?: Record<string, string | null>;
     timestamp: number;
 }
 
@@ -158,8 +160,19 @@ export const saveProject = async (data: ProjectData) => {
                 : undefined;
         }
 
+        // Scatter items (your own GLBs and textures) are blob links that die on reload: pack them too.
+        let surfaceScatterSettings = (obj as any).surfaceScatterSettings ? { ...(obj as any).surfaceScatterSettings } : undefined;
+        if (surfaceScatterSettings && Array.isArray(surfaceScatterSettings.items)) {
+            surfaceScatterSettings.items = await Promise.all(surfaceScatterSettings.items.map(async (item: any, idx: number) => ({
+                ...item,
+                glbUrl: item.glbUrl ? ((await addAssetToZip(item.glbUrl, 'models', `${obj.id}_scatter_${idx}`)) || item.glbUrl) : item.glbUrl,
+                textureUrl: item.textureUrl ? ((await addAssetToZip(item.textureUrl, 'models', `${obj.id}_scatter_${idx}_tex`)) || item.textureUrl) : item.textureUrl,
+            })));
+        }
+
         projectData.threeDObjects.push({
             ...obj,
+            ...(surfaceScatterSettings ? { surfaceScatterSettings } : {}),
             glbUrl: path,
             textureUrl,
             normalMapUrl,
@@ -295,8 +308,18 @@ export const loadProject = async (file: File) => {
                 : undefined;
         }
 
+        let surfaceScatterSettings = obj.surfaceScatterSettings ? { ...obj.surfaceScatterSettings } : undefined;
+        if (surfaceScatterSettings && Array.isArray(surfaceScatterSettings.items)) {
+            surfaceScatterSettings.items = await Promise.all(surfaceScatterSettings.items.map(async (item: any) => ({
+                ...item,
+                glbUrl: item.glbUrl ? await extractAsset(item.glbUrl) : item.glbUrl,
+                textureUrl: item.textureUrl ? await extractAsset(item.textureUrl) : item.textureUrl,
+            })));
+        }
+
         return {
             ...obj,
+            ...(surfaceScatterSettings ? { surfaceScatterSettings } : {}),
             glbUrl: await extractAsset(obj.glbUrl),
             textureUrl: obj.textureUrl ? await extractAsset(obj.textureUrl) : undefined,
             normalMapUrl: obj.normalMapUrl ? await extractAsset(obj.normalMapUrl) : undefined,
