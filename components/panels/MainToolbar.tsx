@@ -2,6 +2,8 @@
 import React, { useState, useRef } from 'react';
 import { ToolbarButton } from '../ui/ToolbarButton';
 import { LatsMenu } from './LatsMenu';
+
+const SHOW_LATS_MENU = false;
 import { LatOption } from '../../services/latsService';
 import { LucideBrush, LucideGrid, LucideLock, LucideUnlock, LucideArrowUpDown, LucideSparkles } from 'lucide-react';
 
@@ -274,7 +276,8 @@ export const MainToolbar: React.FC<MainToolbarProps> = ({
                 <ToolbarButton onClick={() => setIsSnapEnabled(!isSnapEnabled)} title={isSnapEnabled ? "Snap Enabled" : "No Snap"} className={!isSnapEnabled ? 'bg-orange-500/20 text-orange-400 border-orange-500/50' : ''}>
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 10l5 5m0-5l-5 5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                 </ToolbarButton>
-                {onSelectLatOption && (
+                {/* LATs menu hidden for now (Tom, Dec 22): the Theater panel replaces it. Set SHOW_LATS_MENU to bring it back. */}
+                {SHOW_LATS_MENU && onSelectLatOption && (
                     <LatsMenu onSelectOption={onSelectLatOption} isLoading={isLatLoading} />
                 )}
                 {onToggleTheater && (

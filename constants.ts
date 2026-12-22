@@ -68,13 +68,12 @@ export const DEFAULT_FILTERS: OverlayFilters = {
     staticScale: 100,
     mainScale: 100,
     canvasZoom: 100,
-    // Shuffle off for new layers: random turns and mirrors per repeat break seamless textures.
-    // Chaos is still one click away in the layer's Shuffle Mode box.
-    shuffleMode: 'none',
+    // Chaos on by default (Tom's choice): random turns and mirrors per repeat hide repetition.
+    shuffleMode: 'default',
     shuffleStandard: true,
-    shuffleMirrorH: false,
-    shuffleMirrorV: false,
-    shuffleRotate: false,
+    shuffleMirrorH: true,
+    shuffleMirrorV: true,
+    shuffleRotate: true,
     renderMode: 'pixel',
     tileType: 'flat',
     showContourSettings: true,

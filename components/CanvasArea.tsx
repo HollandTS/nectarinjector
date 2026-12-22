@@ -137,6 +137,7 @@ interface CanvasAreaProps {
     onSelectLatOption?: (option: LatOption) => void;
     isLatLoading?: boolean;
     onImagesChange?: (newImages: CanvasImage[], shouldPushHistory?: boolean) => void;
+    paintStamp?: number; // changes after Theater Paint: injection previews switch off so the painted tiles show
     showTheater?: boolean;
     onToggleTheater?: () => void;
     onFilesChange?: (files: FileList) => void;
@@ -235,6 +236,16 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
     const [previewProgress, setPreviewProgress] = useState(0);
     const cancelPreviewRef = useRef<boolean>(false);
     const [isAltHeld, setIsAltHeld] = useState(false);
+    // After Theater Paint, switch injection previews off: a running preview re-bakes the tiles and
+    // covers the fresh paint (that made Paint look like it worked for a split second only).
+    useEffect(() => {
+        if (!props.paintStamp) return;
+        setPreviewMaskId(null);
+        setPreviewGroupIds([]);
+        setPreviewBakedSrcs({});
+        setSeamlessPreviewSrcs({});
+    }, [props.paintStamp]);
+
     const [isContourPickerActive, setIsContourPickerActive] = useState(false);
     const [isContourLassoActive, setIsContourLassoActive] = useState(false);
     const [stampCursorPos, setStampCursorPos] = useState<{x: number, y: number} | null>(null);

@@ -23,6 +23,7 @@ interface TheaterPanelProps {
     onChangeMaterials: (next: TheaterMaterials) => void;
     onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean }) => Promise<void>;
     paintTileCount?: number;
+    selectedPaintCount?: number;
     images?: CanvasImage[];
     isPlacing?: boolean;
     onBuild3DCliffs?: (opts?: { wallRun?: number; roughness?: number }) => void;
@@ -62,7 +63,7 @@ const StockThumb: React.FC<{ file: string; palette: PaletteColor[] | null }> = (
 };
 
 export const TheaterPanel: React.FC<TheaterPanelProps> = ({
-    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0, images = [], isPlacing = false, onSetModuleHidden, onRemoveModule, onBuild3DCliffs, has3DCliffs = false,
+    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0, selectedPaintCount = 0, images = [], isPlacing = false, onSetModuleHidden, onRemoveModule, onBuild3DCliffs, has3DCliffs = false,
 }) => {
     const [catalog, setCatalog] = React.useState<TheaterCatalog | null>(null);
     const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -82,11 +83,18 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
             setPvBusy(false);
         }
     }, [images, pvPair, pvSize, pvFill]);
+    const [pvRepaint, setPvRepaint] = React.useState(false);
+    React.useEffect(() => {
+        if (!pvRepaint) return;
+        setPvRepaint(false);
+        makePreview(pvSeed);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [images]);
     const [openModule, setOpenModule] = React.useState<TheaterModuleId | null>('ground');
     const [openSet, setOpenSet] = React.useState<string | null>(null);
     const [withCopies, setWithCopies] = React.useState(true);
-    const [softness, setSoftness] = React.useState(4);
-    const [roughness, setRoughness] = React.useState(40);
+    const [softness, setSoftness] = React.useState(2);
+    const [roughness, setRoughness] = React.useState(60);
     const [cliffShading, setCliffShading] = React.useState(70);
     const [matModule, setMatModule] = React.useState<string>('all');
     const [use3DCliffs, setUse3DCliffs] = React.useState(true);
@@ -325,6 +333,30 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 <button disabled={pvBusy} onClick={() => { const s2 = pvSeed + 1; setPvSeed(s2); makePreview(s2); }} className="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white">New map</button>
                             </div>
                         </div>
+                        <div className="rounded-lg bg-emerald-900/20 border border-emerald-500/30 p-2 space-y-1.5">
+                            <div className="text-[10px] font-bold text-emerald-200">LAT edges (same as in Materials)</div>
+                            <label className="flex items-center gap-2 text-[10px] text-white/60">
+                                <span className="w-20">Edge blend</span>
+                                <input type="range" min={0} max={12} value={softness} onChange={e => setSoftness(Number(e.target.value))} className="flex-1" />
+                                <span className="w-8 text-right tabular-nums">{softness}px</span>
+                            </label>
+                            <label className="flex items-center gap-2 text-[10px] text-white/60">
+                                <span className="w-20">Edge wobble</span>
+                                <input type="range" min={0} max={100} value={roughness} onChange={e => setRoughness(Number(e.target.value))} className="flex-1" />
+                                <span className="w-8 text-right tabular-nums">{roughness}</span>
+                            </label>
+                            <button
+                                disabled={!onPaintByNumbers || paintTileCount === 0 || assignedCount === 0 || !!busy || pvBusy}
+                                onClick={async () => {
+                                    setBusy('paint');
+                                    try { setPvRepaint(true); await onPaintByNumbers?.({ softness, roughness, cliffShading, use3DCliffs: has3DCliffs && use3DCliffs }); }
+                                    finally { setBusy(null); }
+                                }}
+                                className="w-full py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 disabled:opacity-40 text-white text-[10px] font-bold"
+                            >
+                                {assignedCount === 0 ? 'Pick materials first (Materials tab)' : 'Paint again and update this map'}
+                            </button>
+                        </div>
                         {pvResult && (
                             <>
                                 {pvResult.missing.length > 0 && (
@@ -352,15 +384,15 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                             <p className="text-[10px] text-white/60 leading-snug">
                                 Puts every material's layer into its own part of the Theater tiles in one go: LATs, shores, roads, cliffs and
                                 waterfalls are split into their materials like Theater Forge does (road paint and foam keep the game's look). Edges are blended across tile borders, so a transition stays one line from tile to tile.
-                                Painting again starts from the vanilla tiles. With tiles selected, only those are painted.
+                                Painting again starts from the vanilla tiles, so you can paint as often as you like. With tiles selected, only those are painted (click an empty spot on the canvas to clear the selection).
                             </p>
                             <label className="flex items-center gap-2 text-[10px] text-white/60" title="How wide the blend between two materials is, in pixels (0 = hard pixel edge)">
                                 <span className="w-20">Edge blend</span>
                                 <input type="range" min={0} max={12} value={softness} onChange={e => setSoftness(Number(e.target.value))} className="flex-1" />
                                 <span className="w-8 text-right tabular-nums">{softness}px</span>
                             </label>
-                            <label className="flex items-center gap-2 text-[10px] text-white/60" title="How wobbly the edges between materials are">
-                                <span className="w-20">Edge roughness</span>
+                            <label className="flex items-center gap-2 text-[10px] text-white/60" title="How much the LAT edges wobble into natural curves (they stay exact at the tile borders, so tiles still fit any neighbour)">
+                                <span className="w-20">Edge wobble</span>
                                 <input type="range" min={0} max={100} value={roughness} onChange={e => setRoughness(Number(e.target.value))} className="flex-1" />
                                 <span className="w-8 text-right tabular-nums">{roughness}</span>
                             </label>
@@ -383,7 +415,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness, cliffShading, use3DCliffs: has3DCliffs && use3DCliffs }); } finally { setBusy(null); } }}
                                 className="w-full py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 disabled:opacity-40 text-white text-[10px] font-bold"
                             >
-                                {paintTileCount === 0 ? 'Place a module first' : assignedCount === 0 ? 'No materials picked yet' : `Paint ${paintTileCount} Theater tiles`}
+                                {paintTileCount === 0 ? 'Place a module first' : assignedCount === 0 ? 'No materials picked yet' : selectedPaintCount > 0 ? `Paint the ${selectedPaintCount} selected tiles (of ${paintTileCount})` : `Paint all ${paintTileCount} Theater tiles`}
                             </button>
                         </div>
                         <label className="flex items-center gap-2 text-[10px] text-white/60">

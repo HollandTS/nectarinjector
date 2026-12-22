@@ -130,6 +130,8 @@ export async function paintTilesWorld(
     const octx = origCanvas.getContext('2d', { willReadFrequently: true })!;
     octx.imageSmoothingEnabled = false;
     const loaded: { img: CanvasImage; rect: ReturnType<typeof tileRect>; mask: HTMLImageElement; base: HTMLImageElement }[] = [];
+    // Flat tiles (all cells one height): their LAT edges may wobble inside the tile. -1 = never warp.
+    const flatLevel = new Int8Array(N).fill(-1);
     for (let i = 0; i < targets.length; i++) {
         const img = targets[i];
         if (!img.injectionMaskSrc) continue;
@@ -140,6 +142,21 @@ export async function paintTilesWorld(
         mctx.drawImage(mask, r.x - bx0, r.y - by0);
         octx.drawImage(base, r.x - bx0, r.y - by0);
         loaded.push({ img, rect: r, mask, base });
+        const cells = img.tmpCells || [];
+        const flat = cells.length > 0 && cells.every(c => (c.height || 0) === (cells[0].height || 0));
+        if (flat) {
+            const lvl = Math.max(0, Math.min(100, img.heightLevel || 0));
+            const mc = document.createElement('canvas');
+            mc.width = img.width; mc.height = img.height;
+            const mcx = mc.getContext('2d', { willReadFrequently: true })!;
+            mcx.drawImage(mask, 0, 0);
+            const md = mcx.getImageData(0, 0, img.width, img.height).data;
+            for (let ty = 0; ty < img.height; ty++) for (let tx = 0; tx < img.width; tx++) {
+                if (md[(ty * img.width + tx) * 4 + 3] < 128) continue;
+                const wx = r.x - bx0 + tx, wy = r.y - by0 + ty;
+                if (wx >= 0 && wy >= 0 && wx < W && wy < H) flatLevel[wy * W + wx] = lvl;
+            }
+        }
     }
     const maskPx = mctx.getImageData(0, 0, W, H).data;
     const origPx = octx.getImageData(0, 0, W, H).data;
@@ -155,6 +172,40 @@ export async function paintTilesWorld(
         for (let k = 0; k < keys.length; k++) {
             const c = keys[k];
             if (Math.abs(c.r - r) + Math.abs(c.g - g) + Math.abs(c.b - b) <= 12) { labels[p] = k; present.add(k); break; }
+        }
+    }
+
+    // 3b. Organic LAT edges (as Theater Forge does): the number map is read through a smooth
+    // world-space wobble, so the straight template edges become natural curves. The wobble fades
+    // to zero at every cell border, so each tile still meets any neighbour the way the game expects.
+    {
+        const rough = Math.max(0, Math.min(1, opts.roughness / 100));
+        if (rough > 0.001) {
+            opts.onProgress?.('Shaping the edges...');
+            const w2 = cfg.width / 2, h2 = cfg.height / 2;
+            const ampX = rough * cfg.width * 0.28, ampY = rough * cfg.height * 0.28;
+            const scale = cfg.width * 0.75;
+            const warped = new Int8Array(labels);
+            for (let y = 0; y < H; y++) {
+                for (let x = 0; x < W; x++) {
+                    const p = y * W + x;
+                    const lvl = flatLevel[p];
+                    if (lvl < 0 || labels[p] < 0) continue;
+                    const X = x + bx0, Y = y + by0 + lvl * h2;
+                    const ic = (Y / h2 + X / w2) / 2, jc = (Y / h2 - X / w2) / 2;
+                    const fi = ic - Math.floor(ic), fj = jc - Math.floor(jc);
+                    const d = Math.min(fi, 1 - fi, fj, 1 - fj);
+                    const fade = d >= 0.24 ? 1 : (d <= 0 ? 0 : (d / 0.24) * (d / 0.24) * (3 - 2 * (d / 0.24)));
+                    if (fade <= 0) continue;
+                    const nx = valueNoise(X, Y, scale, 501) * 0.7 + valueNoise(X, Y, scale * 0.35, 502) * 0.3;
+                    const ny = valueNoise(X, Y, scale, 601) * 0.7 + valueNoise(X, Y, scale * 0.35, 602) * 0.3;
+                    const sx = Math.round(x + nx * ampX * fade), sy = Math.round(y + ny * ampY * fade);
+                    if (sx < 0 || sy < 0 || sx >= W || sy >= H) continue;
+                    const q = sy * W + sx;
+                    if (labels[q] >= 0 && flatLevel[q] === lvl) warped[p] = labels[q];
+                }
+            }
+            labels.set(warped);
         }
     }
 
@@ -200,7 +251,7 @@ export async function paintTilesWorld(
 
     // 4. Soft, rough weights per class, accumulated straight into the colour.
     const r = Math.max(0, Math.round(opts.softness));
-    const amp = Math.max(0, Math.min(1, opts.roughness / 100)) * 1.6;
+    const amp = Math.max(0, Math.min(1, opts.roughness / 100)) * 0.6;
     const valid = new Float32Array(N);
     for (let p = 0; p < N; p++) valid[p] = labels[p] >= 0 ? 1 : 0;
     const tmp = new Float32Array(N);

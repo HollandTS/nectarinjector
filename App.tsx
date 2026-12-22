@@ -128,6 +128,8 @@ const App: React.FC = () => {
     const [stamps, setStamps] = useState<TransitionStamp[]>([]);
     const [showTheater, setShowTheater] = useState(false);
     const [theaterMaterials, setTheaterMaterials] = useState<TheaterMaterials>({});
+    const [paintStamp, setPaintStamp] = useState(0);
+    const [paintNotice, setPaintNotice] = useState<string | null>(null);
     const [activeStampId, setActiveStampId] = useState<string | null>(null);
     const [isStampToolOpen, setIsStampToolOpen] = useState(false);
     const [toolMode, setToolMode] = useState<ToolMode>('SELECT');
@@ -1729,8 +1731,8 @@ const App: React.FC = () => {
         try {
             const activeGridNow = gridType === 'none' ? lastActiveGrid : gridType;
             const result = await paintTilesWorld(targets, theaterMaterials, overlays, activeGridNow, {
-                softness: opts?.softness ?? 4,
-                roughness: opts?.roughness ?? 40,
+                softness: opts?.softness ?? 2,
+                roughness: opts?.roughness ?? 60,
                 shading: { rockwall: (opts?.cliffShading ?? 70) / 100, water: (opts?.cliffShading ?? 70) / 200 },
                 threeD: (() => {
                     const terrain = threeDObjects.find(o => o.terrainDef);
@@ -1742,6 +1744,10 @@ const App: React.FC = () => {
                 const src = result.get(img.id);
                 return src ? { ...img, src, flipH: false, flipV: false } : img;
             }));
+            setPaintStamp(Date.now());
+            const skipped = images.filter(i => !i.hidden && i.paintSlots && i.paintSlots.length > 0).length - targets.length;
+            setPaintNotice(`Painted ${result.size} tile${result.size === 1 ? '' : 's'}${skipped > 0 ? ` (only the selected ones; ${skipped} others not painted)` : ''}.`);
+            setTimeout(() => setPaintNotice(null), 5000);
         } catch (err: any) {
             setError(`Painting failed: ${err?.message || err}`);
         } finally {
@@ -2292,7 +2298,8 @@ const App: React.FC = () => {
                     setImages(prev => prev.filter(img => img.theaterModule !== moduleId));
                     setSelectedImageIds(new Set());
                 }}
-                paintTileCount={images.filter(i => i.paintSlots && i.paintSlots.length > 0).length}
+                paintTileCount={images.filter(i => !i.hidden && i.paintSlots && i.paintSlots.length > 0).length}
+                selectedPaintCount={images.filter(i => !i.hidden && i.paintSlots && i.paintSlots.length > 0 && selectedImageIds.has(i.id)).length}
                 images={images}
                 onChangeMaterials={setTheaterMaterials}
                 onPlaceFiles={async (variants: TheaterVariant[], label: string, moduleId?: string) => {
@@ -2321,6 +2328,11 @@ const App: React.FC = () => {
                 }}
             />
 
+            {paintNotice && (
+                <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-[9999] bg-emerald-900/95 border border-emerald-500/40 text-emerald-100 px-4 py-2 rounded-full shadow-2xl text-xs font-bold">
+                    {paintNotice}
+                </div>
+            )}
             {lastAutosaveAt && !autosaveOffer && (
                 <div className="fixed bottom-1 right-2 z-[9000] text-[10px] text-slate-500 pointer-events-none" title="Your work is kept in this browser and offered back after a refresh">
                     Autosaved {formatAutosaveTime(lastAutosaveAt)}
@@ -2448,6 +2460,7 @@ const App: React.FC = () => {
             )}
             <main className="flex-1 flex flex-col relative overflow-hidden bg-[#0a0c10]">
                 <CanvasArea
+                    paintStamp={paintStamp}
                     templateName={templateName}
                     images={images} overlays={overlays} 
                     heldImages={heldImages}
