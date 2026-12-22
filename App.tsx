@@ -2234,6 +2234,7 @@ const App: React.FC = () => {
                 materials={theaterMaterials}
                 onPaintByNumbers={handlePaintByNumbers}
                 paintTileCount={images.filter(i => i.paintSlots && i.paintSlots.length > 0).length}
+                images={images}
                 onChangeMaterials={setTheaterMaterials}
                 onPlaceFiles={async (variants: TheaterVariant[], label: string, moduleId?: string) => {
                     if (gridType !== 'ts_full') handleSetGridType('ts_full');

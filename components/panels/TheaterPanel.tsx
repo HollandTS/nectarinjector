@@ -1,7 +1,8 @@
 import React from 'react';
 import DraggableContainer from '../DraggableContainer';
-import { X, ChevronDown, ChevronRight, Layers, Palette } from 'lucide-react';
-import type { ProjectOverlay } from '../../types';
+import { X, ChevronDown, ChevronRight, Layers, Palette, Map as MapIcon } from 'lucide-react';
+import type { ProjectOverlay, CanvasImage } from '../../types';
+import { PREVIEW_PAIRS, renderMapPreview } from '../../utils/mapPreview';
 import type { PaletteColor } from '../../utils/westwoodPaletteParser';
 import { loadDefaultPalette } from '../../utils/westwoodPaletteParser';
 import {
@@ -22,6 +23,7 @@ interface TheaterPanelProps {
     onChangeMaterials: (next: TheaterMaterials) => void;
     onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number }) => Promise<void>;
     paintTileCount?: number;
+    images?: CanvasImage[];
     /** Loads the given vanilla files as held tiles (click the canvas to drop them). */
     onPlaceFiles: (variants: TheaterVariant[], label: string, moduleId?: string) => Promise<void>;
     onOpenLats?: () => void;
@@ -55,11 +57,26 @@ const StockThumb: React.FC<{ file: string; palette: PaletteColor[] | null }> = (
 };
 
 export const TheaterPanel: React.FC<TheaterPanelProps> = ({
-    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0,
+    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0, images = [],
 }) => {
     const [catalog, setCatalog] = React.useState<TheaterCatalog | null>(null);
     const [loadError, setLoadError] = React.useState<string | null>(null);
-    const [tab, setTab] = React.useState<'modules' | 'materials'>('modules');
+    const [tab, setTab] = React.useState<'modules' | 'materials' | 'preview'>('modules');
+    const [pvPair, setPvPair] = React.useState('green');
+    const [pvSize, setPvSize] = React.useState(20);
+    const [pvFill, setPvFill] = React.useState(45);
+    const [pvSeed, setPvSeed] = React.useState(1);
+    const [pvResult, setPvResult] = React.useState<{ src: string; missing: string[]; placed: number } | null>(null);
+    const [pvBusy, setPvBusy] = React.useState(false);
+    const makePreview = React.useCallback(async (seed: number) => {
+        setPvBusy(true);
+        try {
+            const res = await renderMapPreview(images, pvPair, pvSize, pvFill / 100, seed);
+            setPvResult({ src: res.canvas.toDataURL('image/png'), missing: res.missing, placed: res.placed });
+        } finally {
+            setPvBusy(false);
+        }
+    }, [images, pvPair, pvSize, pvFill]);
     const [openModule, setOpenModule] = React.useState<TheaterModuleId | null>('ground');
     const [openSet, setOpenSet] = React.useState<string | null>(null);
     const [withCopies, setWithCopies] = React.useState(true);
@@ -116,6 +133,9 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                 </button>
                 <button onClick={() => setTab('materials')} className={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1 ${tab === 'materials' ? 'text-sky-300 border-b-2 border-sky-400 bg-white/5' : 'text-white/40 hover:text-white/70'}`}>
                     <Palette size={12} /> Materials
+                </button>
+                <button onClick={() => setTab('preview')} className={`flex-1 py-2 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1 ${tab === 'preview' ? 'text-sky-300 border-b-2 border-sky-400 bg-white/5' : 'text-white/40 hover:text-white/70'}`}>
+                    <MapIcon size={12} /> Map preview
                 </button>
             </div>
 
@@ -219,6 +239,45 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 </div>
                             );
                         })}
+                    </>
+                )}
+
+                {tab === 'preview' && (
+                    <>
+                        <p className="text-[10px] text-white/50 leading-snug">
+                            A random little map made from the tiles on your canvas, with the game's LAT rule (each LAT goes where its sides touch clear),
+                            and the random copies mixed in. Use it to check that your painted LATs, ground and clear fit together and don't repeat too much.
+                        </p>
+                        <div className="grid grid-cols-2 gap-2 text-[10px] text-white/70">
+                            <label className="flex flex-col gap-1">Ground
+                                <select value={pvPair} onChange={e => setPvPair(e.target.value)} className="bg-black/40 border border-white/10 rounded px-1 py-1 text-white">
+                                    {PREVIEW_PAIRS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+                                </select>
+                            </label>
+                            <label className="flex flex-col gap-1">Map size: {pvSize} x {pvSize} cells
+                                <input type="range" min={8} max={40} value={pvSize} onChange={e => setPvSize(Number(e.target.value))} />
+                            </label>
+                            <label className="flex flex-col gap-1">Amount of ground: {pvFill}%
+                                <input type="range" min={10} max={90} value={pvFill} onChange={e => setPvFill(Number(e.target.value))} />
+                            </label>
+                            <div className="flex items-end gap-1">
+                                <button disabled={pvBusy} onClick={() => makePreview(pvSeed)} className="flex-1 py-1.5 rounded-lg bg-sky-600/80 hover:bg-sky-500 disabled:opacity-40 text-white font-bold">Make map</button>
+                                <button disabled={pvBusy} onClick={() => { const s2 = pvSeed + 1; setPvSeed(s2); makePreview(s2); }} className="flex-1 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-40 text-white">New map</button>
+                            </div>
+                        </div>
+                        {pvResult && (
+                            <>
+                                {pvResult.missing.length > 0 && (
+                                    <p className="text-[10px] text-amber-300">
+                                        {pvResult.missing.length} tile{pvResult.missing.length === 1 ? ' is' : 's are'} not on the canvas, so {pvResult.missing.length === 1 ? 'it shows' : 'they show'} as holes: {pvResult.missing.slice(0, 8).join(', ')}{pvResult.missing.length > 8 ? ' ...' : ''}.
+                                        Place the Ground + LATs module (with copies) to fill them.
+                                    </p>
+                                )}
+                                <div className="rounded-lg bg-black/40 border border-white/10 overflow-auto max-h-[60vh]">
+                                    <img src={pvResult.src} alt="Map preview" style={{ imageRendering: 'pixelated', maxWidth: 'none' }} />
+                                </div>
+                            </>
+                        )}
                     </>
                 )}
 

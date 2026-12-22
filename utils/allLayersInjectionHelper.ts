@@ -15,6 +15,8 @@ export function isAllLayersTargetId(id: string | null | undefined): boolean {
     return id === ALL_LAYERS_TARGET_ID;
 }
 
+const ALL_LAYERS_CACHE_MS = 15000;
+
 let cachedAllLayersFullSurface: {
     timestamp: number;
     key: string;
@@ -61,14 +63,14 @@ export async function renderAllLayersCompositeCrop(
     const now = performance.now();
     const sigKey = `${gridType}_${visible2D.map((o) => `${o.id}:${o.x}:${o.y}:${o.opacity}:${o.stackOrder ?? ''}`).join('|')}_${(threeDObjects || []).map((o) => `${o.id}:${o.position.x}:${o.position.y}:${o.position.z}:${o.stackOrder ?? ''}:${o.opacity ?? 100}`).join('|')}`;
 
-    // If crop is within standard canvas bounds, render the full composite surface once and crop from it
-    const withinCanvasBounds =
-        cropX >= 0 &&
-        cropY >= 0 &&
-        cropX + out.width <= CANVAS_WIDTH &&
-        cropY + out.height <= CANVAS_HEIGHT;
+    // Render the full composite surface once and crop every tile from it (also tiles that stick out of
+    // the canvas: the part outside stays empty). Before, the cache only lived 500 ms and tiles off the
+    // canvas skipped it, so a batch re-rendered the whole scene (3D included) for nearly every tile,
+    // which made 'All layers' injection look stuck. Batches clear this cache when they start.
+    const withinCanvasBounds = true;
 
-    if (withinCanvasBounds && cachedAllLayersFullSurface && cachedAllLayersFullSurface.key === sigKey && now - cachedAllLayersFullSurface.timestamp < 500) {
+    if (cachedAllLayersFullSurface && cachedAllLayersFullSurface.key === sigKey && now - cachedAllLayersFullSurface.timestamp < ALL_LAYERS_CACHE_MS) {
+        cachedAllLayersFullSurface.timestamp = now;
         ctx.drawImage(
             cachedAllLayersFullSurface.canvas,
             Math.round(cropX),
