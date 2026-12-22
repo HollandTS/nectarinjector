@@ -20,6 +20,7 @@ import { saveProject, loadProject, ProjectData } from './src/services/projectSer
 import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
 import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule, loadCliffLines } from './utils/theaterLayout';
+import { type ShoreStyle, loadShoreStyle } from './utils/shoreStyle';
 import { paintTilesWorld } from './utils/paintWorld';
 import { buildTerrainDef, terrainPosition, PROCEDURAL_TERRAIN_PREFIX, worldUnit, canvasCentreIso } from './utils/terrain3D';
 import { DEFAULT_CLIFF_SHAPING_SETTINGS } from './utils/threeDCliffPresets';
@@ -1709,7 +1710,7 @@ const App: React.FC = () => {
     }, [images, overlays, threeDObjects, transparencyColor, tolerance, gridType, lastActiveGrid, pushToHistory, selectedImageIds]);
 
     /** Paint by numbers: puts every material's layer into its part of the Theater tiles (world-space soft edges). */
-    const handlePaintByNumbers = useCallback(async (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean; shore?: { beachWidth: number; beachWobble: number; wetSand: number; foam: number } }) => {
+    const handlePaintByNumbers = useCallback(async (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean; shore?: ShoreStyle }) => {
         const isLive = (v: string | null | undefined) => !!v && (v.startsWith('3d:') ? threeDObjects.some(o => o.id === v.slice(3)) : overlays.some(o => o.id === v && o.src));
         const slots = MATERIAL_SLOTS.map(sl => sl.id).filter(id => isLive(theaterMaterials[id]));
         if (slots.length === 0) {
@@ -1733,7 +1734,7 @@ const App: React.FC = () => {
             const result = await paintTilesWorld(targets, theaterMaterials, overlays, activeGridNow, {
                 softness: opts?.softness ?? 2,
                 roughness: opts?.roughness ?? 60,
-                shore: opts?.shore ?? { beachWidth: 6, beachWobble: 0.6, wetSand: 0.5, foam: 0.5 },
+                shore: opts?.shore ?? loadShoreStyle(),
                 shading: { rockwall: (opts?.cliffShading ?? 70) / 100, water: (opts?.cliffShading ?? 70) / 200 },
                 threeDTiles: (() => {
                     const out: Record<string, { targetId: string; i0: number; j0: number; rx: number; ry: number }> = {};

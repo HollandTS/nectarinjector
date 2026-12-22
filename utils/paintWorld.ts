@@ -13,12 +13,14 @@ import { getFullOverlaySurface } from './overlaySurfaceRenderer';
 import { renderThreeDObjectCrop } from './threeDInjectionUtils';
 import { SLOT_KEY_COLORS } from './paintByNumbers';
 import type { MaterialSlotId } from './theaterCatalog';
+import { type ShoreStyle, bankHeight, shadeShorePixel, sparklePixel, hexToRgb } from './shoreStyle';
 
 export interface PaintWorldOptions {
     softness: number;   // edge blend radius in pixels (0 = hard pixel edges)
     roughness: number;  // 0..100, how wobbly the edges are
-    /** Shoreline look on shore tiles: a beach band (Shore sand material), wet sand and foam. */
-    shore?: { beachWidth: number; beachWobble: number; wetSand: number; foam: number };
+    /** Shores and water look on shore tiles: beach band (Shore sand material), wet sand, foam, surf lines,
+     *  shallow water, 3D bank light and shadow, sun glints. */
+    shore?: ShoreStyle;
     shading?: Partial<Record<MaterialSlotId, number>>; // 0..1: keep the stock light and shadow on that material (cliff faces)
     threeD?: Partial<Record<MaterialSlotId, string>>; // slot -> 3D target id: that material is taken from the 3D view (3D cliffs)
     /** slot -> a 3D plane (lit, with height): its render is repeated over every tile, cell by cell. */
@@ -196,6 +198,7 @@ export async function paintTilesWorld(
     // Shore sand material is set), with a wobbly width. Distances are kept for wet sand and foam.
     const waterK = slotIds.indexOf('water'), clearK = slotIds.indexOf('clear'), beachK = slotIds.indexOf('shoresand');
     let distToWater: Float32Array | null = null, distToLand: Float32Array | null = null;
+    let bankH: Float32Array | null = null;
     const sh = opts.shore;
     if (sh && present.has(waterK)) {
         const chamfer = (isSource: (p: number) => boolean): Float32Array => {
@@ -227,6 +230,15 @@ export async function paintTilesWorld(
                 const width = sh.beachWidth * (1 + sh.beachWobble * 0.8 * n);
                 if (distToWater[p] <= width) { labels[p] = beachK; present.add(beachK); }
             }
+        }
+        // 3D bank height (shore tiles only), softened so its light and shadow are smooth
+        if (sh.bank > 0) {
+            bankH = new Float32Array(N);
+            for (let p = 0; p < N; p++) {
+                if (!shoreTile[p] || labels[p] < 0) continue;
+                bankH[p] = bankHeight(labels[p] === waterK, distToWater[p], distToLand[p], sh);
+            }
+            boxBlur(bankH, W, H, 1, new Float32Array(N));
         }
     }
 
@@ -433,6 +445,9 @@ export async function paintTilesWorld(
 
     // 5. Cut each tile back out of the world map (only where its own number map has a colour).
     opts.onProgress?.('Writing the tiles...');
+    const rgbTmp: [number, number, number] = [0, 0, 0];
+    const foamRgb = hexToRgb(sh?.foamColor || '#eef4f8');
+    const shallowRgb = hexToRgb(sh?.shallowColor || '#3f8f8a');
     for (const { img, rect, mask, base } of loaded) {
         const c = document.createElement('canvas');
         c.width = img.width; c.height = img.height;
@@ -455,17 +470,23 @@ export async function paintTilesWorld(
                 const sw = sumW[p];
                 if (sw <= 1e-6) continue;
                 let cr = accR[p] / sw, cg = accG[p] / sw, cb = accB[p] / sw;
-                if (sh && distToWater && distToLand && shoreTile[p]) {
+                if (sh && distToWater && distToLand) {
                     const X = wx + bx0, Y = wy + by0;
-                    if (labels[p] !== waterK && sh.wetSand > 0 && distToWater[p] < 6) {
-                        const t = (1 - distToWater[p] / 6) * sh.wetSand * 0.45;
-                        cr *= 1 - t; cg *= 1 - t * 0.9; cb *= 1 - t * 0.75;
+                    const isW = labels[p] === waterK;
+                    rgbTmp[0] = cr; rgbTmp[1] = cg; rgbTmp[2] = cb;
+                    if (shoreTile[p]) {
+                        let gx = 0, gy = 0;
+                        if (bankH && wx > 0 && wy > 0 && wx < W - 1 && wy < H - 1) {
+                            gx = (bankH[p + 1] - bankH[p - 1]) / 2;
+                            gy = (bankH[p + W] - bankH[p - W]) / 2;
+                        }
+                        shadeShorePixel(rgbTmp, {
+                            isWater: isW, dWater: distToWater[p], dLand: distToLand[p], gx, gy,
+                            n1: valueNoise(X, Y, 18, 881), n2: valueNoise(X, Y, 5, 882), rnd: 0,
+                        }, sh, foamRgb, shallowRgb);
                     }
-                    if (labels[p] === waterK && sh.foam > 0 && distToLand[p] < 5) {
-                        const n = valueNoise(X, Y, 4, 881) * 0.6 + valueNoise(X, Y, 11, 882) * 0.4;
-                        const t = Math.max(0, (1 - distToLand[p] / 5) * (0.55 + 0.45 * n)) * sh.foam * 0.85;
-                        cr += (235 - cr) * t; cg += (240 - cg) * t; cb += (245 - cb) * t;
-                    }
+                    if (isW) sparklePixel(rgbTmp, sh, hash(X, Y, 991), valueNoise(X, Y, 30, 992));
+                    cr = rgbTmp[0]; cg = rgbTmp[1]; cb = rgbTmp[2];
                 }
                 d[q] = Math.max(0, Math.min(255, Math.round(cr)));
                 d[q + 1] = Math.max(0, Math.min(255, Math.round(cg)));

@@ -1,4 +1,6 @@
 import React from 'react';
+import { type ShoreStyle, loadShoreStyle, saveShoreStyle } from '../../utils/shoreStyle';
+import { ShoreStyleBox } from './ShoreStyleBox';
 import DraggableContainer from '../DraggableContainer';
 import { X, ChevronDown, ChevronRight, Layers, Palette, Map as MapIcon } from 'lucide-react';
 import type { ProjectOverlay, CanvasImage, ThreeDObject } from '../../types';
@@ -22,7 +24,7 @@ interface TheaterPanelProps {
     overlays: ProjectOverlay[];
     materials: TheaterMaterials;
     onChangeMaterials: (next: TheaterMaterials) => void;
-    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean; shore?: { beachWidth: number; beachWobble: number; wetSand: number; foam: number } }) => Promise<void>;
+    onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number; use3DCliffs?: boolean; shore?: ShoreStyle }) => Promise<void>;
     paintTileCount?: number;
     selectedPaintCount?: number;
     images?: CanvasImage[];
@@ -101,11 +103,9 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const [softness, setSoftness] = React.useState(2);
     const [roughness, setRoughness] = React.useState(60);
     const [cliffShading, setCliffShading] = React.useState(70);
-    const [beachWidth, setBeachWidth] = React.useState(6);
-    const [beachWobble, setBeachWobble] = React.useState(60);
-    const [wetSand, setWetSand] = React.useState(50);
-    const [foam, setFoam] = React.useState(50);
-    const shoreOpts = { beachWidth, beachWobble: beachWobble / 100, wetSand: wetSand / 100, foam: foam / 100 };
+    const [shoreStyle, setShoreStyleState] = React.useState<ShoreStyle>(() => loadShoreStyle());
+    const setShoreStyle = (s: ShoreStyle) => { setShoreStyleState(s); saveShoreStyle(s); };
+    const shoreOpts = shoreStyle;
     const hasShoreTiles = images.some(i => /^(shore|wslope)/i.test(i.name || ''));
     const [matModule, setMatModule] = React.useState<string>('all');
     const [use3DCliffs, setUse3DCliffs] = React.useState(true);
@@ -362,7 +362,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                             </div>
                         </div>
                         <div className="rounded-lg bg-emerald-900/20 border border-emerald-500/30 p-2 space-y-1.5">
-                            <div className="text-[10px] font-bold text-emerald-200">LAT edges (same as in Materials)</div>
+                            <div className="text-[10px] font-bold text-emerald-200">{pvMode === 'water' ? 'Edges and shores (same as in Materials)' : 'LAT edges (same as in Materials)'}</div>
                             <label className="flex items-center gap-2 text-[10px] text-white/60">
                                 <span className="w-20">Edge blend</span>
                                 <input type="range" min={0} max={12} value={softness} onChange={e => setSoftness(Number(e.target.value))} className="flex-1" />
@@ -373,6 +373,9 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 <input type="range" min={0} max={100} value={roughness} onChange={e => setRoughness(Number(e.target.value))} className="flex-1" />
                                 <span className="w-8 text-right tabular-nums">{roughness}</span>
                             </label>
+                            {pvMode === 'water' && (
+                                <ShoreStyleBox style={shoreStyle} onChange={setShoreStyle} hasShoreSand={!!materials.shoresand} />
+                            )}
                             <button
                                 disabled={!onPaintByNumbers || paintTileCount === 0 || assignedCount === 0 || !!busy || pvBusy}
                                 onClick={async () => {
@@ -430,22 +433,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 <span className="w-8 text-right tabular-nums">{cliffShading}</span>
                             </label>
                             {hasShoreTiles && (
-                                <div className="rounded-md bg-sky-900/20 border border-sky-500/20 p-1.5 space-y-1">
-                                    <div className="text-[10px] font-bold text-sky-200">Shorelines (shore tiles)</div>
-                                    {([
-                                        ['Beach width', beachWidth, setBeachWidth, 0, 20, 'px', 'Land next to the water becomes a beach of the Shore sand material (0 = no beach)'],
-                                        ['Beach wobble', beachWobble, setBeachWobble, 0, 100, '', 'How much the beach width changes along the coast'],
-                                        ['Wet sand', wetSand, setWetSand, 0, 100, '', 'Darker wet band right at the water'],
-                                        ['Foam', foam, setFoam, 0, 100, '', 'Light broken foam line on the water at the coast'],
-                                    ] as const).map(([label, val, setter, mn, mx, unit, tip]) => (
-                                        <label key={label} className="flex items-center gap-2 text-[10px] text-white/60" title={tip}>
-                                            <span className="w-20">{label}</span>
-                                            <input type="range" min={mn} max={mx} value={val} onChange={e => (setter as (n: number) => void)(Number(e.target.value))} className="flex-1" />
-                                            <span className="w-8 text-right tabular-nums">{val}{unit}</span>
-                                        </label>
-                                    ))}
-                                    {!materials.shoresand && <p className="text-[9px] text-amber-300/80">Pick a Shore sand material to get the beach band.</p>}
-                                </div>
+                                <ShoreStyleBox style={shoreStyle} onChange={setShoreStyle} hasShoreSand={!!materials.shoresand} />
                             )}
                             {has3DCliffs && (
                                 <label className="flex items-center gap-2 text-[10px] text-white/70" title="Rock wall pixels are taken from the 3D cliffs in the 3D view (lit rock) instead of the flat Rock wall layer">
