@@ -691,7 +691,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
     // ---------------------------------------------------------------- viewport helpers
     const viewCellCfg = GRID_CONFIGS[activeGrid] || { width: 48, height: 24 };
     const offCanvasCount = useMemo(
-        () => countOffCanvas(images, viewCellCfg.width, viewCellCfg.height, width, height),
+        () => countOffCanvas(images.filter(i => !i.hidden), viewCellCfg.width, viewCellCfg.height, width, height),
         [images, viewCellCfg.width, viewCellCfg.height, width, height]
     );
 
@@ -713,7 +713,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
     }, [setZoom]);
 
     const fitViewToTiles = useCallback(() => {
-        const box = groupPixelBox(images, viewCellCfg.width, viewCellCfg.height);
+        const box = groupPixelBox(images.filter(i => !i.hidden), viewCellCfg.width, viewCellCfg.height);
         fitViewToBox(box || { x0: 0, y0: 0, x1: width, y1: height });
     }, [images, viewCellCfg.width, viewCellCfg.height, width, height, fitViewToBox]);
 
@@ -2083,7 +2083,7 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
                             onDrop={handleDrop}
                         /> 
                     ))}
-                    {images.map(image => (
+                    {images.filter(image => !image.hidden).map(image => (
                         <DraggableImage 
                             key={image.id} 
                             image={image} 

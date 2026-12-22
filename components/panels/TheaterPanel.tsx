@@ -24,6 +24,9 @@ interface TheaterPanelProps {
     onPaintByNumbers?: (opts?: { softness?: number; roughness?: number; cliffShading?: number }) => Promise<void>;
     paintTileCount?: number;
     images?: CanvasImage[];
+    isPlacing?: boolean;
+    onSetModuleHidden?: (moduleId: string, hidden: boolean) => void;
+    onRemoveModule?: (moduleId: string) => void;
     /** Loads the given vanilla files as held tiles (click the canvas to drop them). */
     onPlaceFiles: (variants: TheaterVariant[], label: string, moduleId?: string) => Promise<void>;
     onOpenLats?: () => void;
@@ -57,7 +60,7 @@ const StockThumb: React.FC<{ file: string; palette: PaletteColor[] | null }> = (
 };
 
 export const TheaterPanel: React.FC<TheaterPanelProps> = ({
-    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0, images = [],
+    isOpen, onClose, palette, overlays, materials, onChangeMaterials, onPlaceFiles, onOpenLats, onPaintByNumbers, paintTileCount = 0, images = [], isPlacing = false, onSetModuleHidden, onRemoveModule,
 }) => {
     const [catalog, setCatalog] = React.useState<TheaterCatalog | null>(null);
     const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -83,6 +86,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
     const [softness, setSoftness] = React.useState(4);
     const [roughness, setRoughness] = React.useState(40);
     const [cliffShading, setCliffShading] = React.useState(70);
+    const [matModule, setMatModule] = React.useState<string>('all');
     const [busy, setBusy] = React.useState<string | null>(null);
     const [thumbPalette, setThumbPalette] = React.useState<PaletteColor[] | null>(palette);
     const [panelSize, setPanelSize] = React.useState({ width: 520, height: 640 });
@@ -97,6 +101,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
         loadDefaultPalette().then(setThumbPalette).catch(() => setThumbPalette(null));
     }, [palette]);
 
+    const assignedCount = MATERIAL_SLOTS.filter(sl => materials[sl.id] && overlays.some(o => o.id === materials[sl.id])).length;
     const layerOptions = overlays.filter(o => !o.id.startsWith('3d-obj:') && !o.id.startsWith('all-layers:') && !o.id.startsWith('scene-group'));
 
     const place = async (variants: TheaterVariant[], label: string, moduleId?: string) => {
@@ -117,7 +122,7 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
             onResize={setPanelSize}
             minWidth={420}
             minHeight={360}
-            className="bg-[#0d1117]/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl flex flex-col z-[1000] max-h-[92vh] overflow-hidden"
+            className={`bg-[#0d1117]/95 border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl flex flex-col z-[1000] max-h-[92vh] overflow-hidden transition-opacity duration-150 ${isPlacing ? 'opacity-20 pointer-events-none' : ''}`}
         >
             <div className="p-3 border-b border-white/5 flex justify-between items-center drag-handle cursor-move bg-white/5">
                 <div className="flex flex-col">
@@ -176,6 +181,30 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                     {isOpenMod && (
                                         <div className="px-3 pb-3 space-y-2">
                                             <p className="text-[10px] text-white/50">{mod.description}</p>
+                                            {(() => {
+                                                const onCanvas = images.filter(i => i.theaterModule === mod.id);
+                                                if (onCanvas.length === 0) return null;
+                                                const allHidden = onCanvas.every(i => i.hidden);
+                                                return (
+                                                    <div className="flex items-center gap-2 rounded-lg bg-black/30 border border-white/5 px-2 py-1.5">
+                                                        <span className="flex-1 text-[10px] text-white/60">{onCanvas.length} tiles of this module on the canvas{allHidden ? ' (hidden)' : ''}</span>
+                                                        <button
+                                                            onClick={() => onSetModuleHidden?.(mod.id, !allHidden)}
+                                                            className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[9px] text-white/80"
+                                                            title={allHidden ? 'Show these tiles again' : 'Hide these tiles (they stay in the project and in the export)'}
+                                                        >
+                                                            {allHidden ? 'Show' : 'Hide'}
+                                                        </button>
+                                                        <button
+                                                            onClick={() => onRemoveModule?.(mod.id)}
+                                                            className="px-2 py-1 rounded bg-red-700/70 hover:bg-red-600 text-[9px] font-bold text-white"
+                                                            title="Remove all tiles of this module from the canvas (Undo brings them back)"
+                                                        >
+                                                            Remove
+                                                        </button>
+                                                    </div>
+                                                );
+                                            })()}
                                             {mod.slots.length > 0 && (
                                                 <p className="text-[10px] text-white/40">
                                                     Uses materials: {mod.slots.map(sl => MATERIAL_SLOTS.find(m => m.id === sl)?.label).join(', ')}
@@ -309,15 +338,25 @@ export const TheaterPanel: React.FC<TheaterPanelProps> = ({
                                 <input type="range" min={0} max={100} value={cliffShading} onChange={e => setCliffShading(Number(e.target.value))} className="flex-1" />
                                 <span className="w-8 text-right tabular-nums">{cliffShading}</span>
                             </label>
+                            {assignedCount === 0 && paintTileCount > 0 && (
+                                <p className="text-[10px] text-amber-300">Pick a layer for at least one material below first (for example Clear and Green), then press Paint.</p>
+                            )}
                             <button
-                                disabled={!onPaintByNumbers || paintTileCount === 0 || !!busy}
+                                disabled={!onPaintByNumbers || paintTileCount === 0 || assignedCount === 0 || !!busy}
                                 onClick={async () => { setBusy('paint'); try { await onPaintByNumbers?.({ softness, roughness, cliffShading }); } finally { setBusy(null); } }}
                                 className="w-full py-1.5 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 disabled:opacity-40 text-white text-[10px] font-bold"
                             >
-                                {paintTileCount === 0 ? 'Place a module first' : `Paint ${paintTileCount} Theater tiles`}
+                                {paintTileCount === 0 ? 'Place a module first' : assignedCount === 0 ? 'No materials picked yet' : `Paint ${paintTileCount} Theater tiles`}
                             </button>
                         </div>
-                        {MATERIAL_SLOTS.map(slot => {
+                        <label className="flex items-center gap-2 text-[10px] text-white/60">
+                            <span>Show materials of</span>
+                            <select value={matModule} onChange={e => setMatModule(e.target.value)} className="flex-1 bg-black/40 border border-white/10 rounded px-1 py-1 text-[10px] text-white">
+                                <option value="all">All modules</option>
+                                {THEATER_MODULES.filter(m => m.slots.length > 0).map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
+                            </select>
+                        </label>
+                        {MATERIAL_SLOTS.filter(slot => matModule === 'all' || (THEATER_MODULES.find(m => m.id === matModule)?.slots || []).includes(slot.id)).map(slot => {
                             const chosen = materials[slot.id] || '';
                             const ov = layerOptions.find(o => o.id === chosen);
                             const usedBy = THEATER_MODULES.filter(m => m.slots.includes(slot.id)).map(m => m.label.replace(/^\d+\.\s*/, ''));

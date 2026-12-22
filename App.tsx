@@ -1713,7 +1713,7 @@ const App: React.FC = () => {
             return;
         }
         const targets = images.filter(img =>
-            img.injectionMaskSrc && img.paintSlots && img.paintSlots.length > 0 &&
+            !img.hidden && img.injectionMaskSrc && img.paintSlots && img.paintSlots.length > 0 &&
             (selectedImageIds.size === 0 || selectedImageIds.has(img.id))
         );
         if (targets.length === 0) {
@@ -2233,6 +2233,16 @@ const App: React.FC = () => {
                 overlays={overlays}
                 materials={theaterMaterials}
                 onPaintByNumbers={handlePaintByNumbers}
+                isPlacing={heldImages.length > 0}
+                onSetModuleHidden={(moduleId: string, hidden: boolean) => {
+                    setImages(prev => prev.map(img => img.theaterModule === moduleId ? { ...img, hidden } : img));
+                    if (hidden) setSelectedImageIds(new Set());
+                }}
+                onRemoveModule={(moduleId: string) => {
+                    pushToHistory(images, threeDObjects, overlays);
+                    setImages(prev => prev.filter(img => img.theaterModule !== moduleId));
+                    setSelectedImageIds(new Set());
+                }}
                 paintTileCount={images.filter(i => i.paintSlots && i.paintSlots.length > 0).length}
                 images={images}
                 onChangeMaterials={setTheaterMaterials}
@@ -2245,7 +2255,7 @@ const App: React.FC = () => {
                             const cfg = GRID_CONFIGS['ts_full'] || { width: 48, height: 24 };
                             const templates = await loadAllLayoutTemplates();
                             const laid = applyTheaterLayout(res.images, templates, templateForModule(moduleId), cfg.width, cfg.height, CANVAS_WIDTH - 48, CANVAS_HEIGHT - 16);
-                            setHeldImages(laid.images);
+                            setHeldImages(moduleId ? laid.images.map(img => ({ ...img, theaterModule: moduleId })) : laid.images);
                             setSelectedImageIds(new Set());
                             if (laid.height > CANVAS_HEIGHT - 16) {
                                 setError(`${label} is taller than the canvas, so some tiles will stick out at the bottom. Place its sets one by one, or use "Bring tiles in" afterwards.`);

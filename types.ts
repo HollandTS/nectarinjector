@@ -24,6 +24,8 @@ export interface CanvasImage {
   tmpCols?: number; // True TMP block column count (cblocks_x)
   tmpRows?: number; // True TMP block row count (cblocks_y)
   tmpCells?: { col: number; row: number; height: number; rampType: number }[]; // Active sub-tile cell footprints
+  theaterModule?: string; // Theater module this tile was placed from (for Hide / Remove per module)
+  hidden?: boolean; // Hidden on the canvas (still saved and exported)
   paintSlots?: string[]; // Material slots in this tile's paint-by-numbers map (injectionMaskSrc)
   lockHeight?: boolean; // Held tiles placed from a Theater Forge layout keep their height level when dropped
   heightLevel?: number; // Fake height level (in half-cell height steps, e.g. 12px TS / 15px RA2) for aligning with slopes/ramps

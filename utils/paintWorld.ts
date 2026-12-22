@@ -66,6 +66,29 @@ function valueNoise(x: number, y: number, scale: number, seed: number): number {
     return v * 2 - 1;
 }
 
+/** Tiled layer moved and repeated (by whole cells) so it covers the box (x0, y0)-(x1, y1). */
+function coverWorldBox(ov: ProjectOverlay, gridType: GridType, x0: number, y0: number, x1: number, y1: number): ProjectOverlay {
+    if (ov.type === 'smart') return ov;
+    const cfg = GRID_CONFIGS[gridType] || { width: 48, height: 24 };
+    const foot = ((ov.filters?.staticScale as number) || 100) / 100;
+    const tw = cfg.width * foot, th = cfg.height * foot;
+    // iso cell coordinates of a point, relative to the layer's own apex
+    const toIso = (x: number, y: number) => {
+        const u = (x - ov.x) / (tw / 2), v = (y - ov.y) / (th / 2);
+        return { i: (v + u) / 2, j: (v - u) / 2 };
+    };
+    const pts = [toIso(x0, y0), toIso(x1, y0), toIso(x0, y1), toIso(x1, y1)];
+    const i0 = Math.floor(Math.min(...pts.map(p => p.i))) - 2, i1 = Math.ceil(Math.max(...pts.map(p => p.i))) + 2;
+    const j0 = Math.floor(Math.min(...pts.map(p => p.j))) - 2, j1 = Math.ceil(Math.max(...pts.map(p => p.j))) + 2;
+    return {
+        ...ov,
+        x: ov.x + (i0 - j0) * (tw / 2),
+        y: ov.y + (i0 + j0) * (th / 2),
+        repeatX: Math.max(1, i1 - i0),
+        repeatY: Math.max(1, j1 - j0),
+    } as ProjectOverlay;
+}
+
 function tileRect(img: CanvasImage, cellW: number, cellH: number) {
     const p = getImageDrawPos(img, cellW, cellH);
     return { x: Math.round(p.x) + (img.offsetX || 0), y: Math.round(p.y) + (img.offsetY || 0), w: img.width, h: img.height };
@@ -142,7 +165,10 @@ export async function paintTilesWorld(
         const ov = layerId ? overlays.find(o => o.id === layerId) : null;
         if (!ov || !ov.src) { keepSlots.push(k); continue; }
         opts.onProgress?.(`Reading the ${slotIds[k]} layer...`);
-        const surf = await getFullOverlaySurface({ ...ov, isVisible: true }, gridType, overlays);
+        // A material covers every Theater tile, wherever its layer sits: a tiled layer is grown
+        // (whole cells only, so its texture lines up with the layer itself) until it covers the
+        // whole world box. Before, tiles outside the layer kept their vanilla look.
+        const surf = await getFullOverlaySurface(coverWorldBox({ ...ov, isVisible: true }, gridType, bx0, by0, bx1, by1), gridType, overlays);
         if (!surf) { keepSlots.push(k); continue; }
         // Only read the part of the layer that the world box covers.
         const sx = Math.max(0, Math.floor(bx0 - surf.originX)), sy = Math.max(0, Math.floor(by0 - surf.originY));
