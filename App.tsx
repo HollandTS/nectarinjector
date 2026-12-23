@@ -20,9 +20,11 @@ import { saveProject, loadProject, ProjectData } from './src/services/projectSer
 import { writeAutosave, readAutosave, formatAutosaveTime, AutosaveRecord } from './utils/autosaveStore';
 import { TheaterPanel, TheaterMaterials } from './components/panels/TheaterPanel';
 import { loadAllLayoutTemplates, applyTheaterLayout, templateForModule, loadCliffLines, countPresetMatches, tilesForPreset, layoutStem, groupPixelBox, gridStepForShift, clampStep, type LayoutTemplateName, type LayoutFiles } from './utils/theaterLayout';
+import { TileRecolorPanel } from './components/panels/TileRecolorPanel';
+import { type RecolorSettings, type ColorStats, recolorSrc } from './utils/tileRecolor';
 import { TopBar, TryModernButton } from './components/TopBar';
 import { useUi } from './utils/uiLayout';
-const APP_VERSION = 'v0.0.37';
+const APP_VERSION = 'v0.0.38';
 const LAYOUT_LABEL: Record<string, string> = { ground: 'Ground + LATs', water: 'Water and shores', roads: 'Roads', slopes: 'Slopes', cliffs: 'Cliffs' };
 import { type ShoreStyle, loadShoreStyle } from './utils/shoreStyle';
 import { paintTilesWorld } from './utils/paintWorld';
@@ -815,6 +817,30 @@ const App: React.FC = () => {
         setPaintNotice(`${LAYOUT_LABEL[t]}: ${next.size} tiles arranged like the module puzzle${laid.inRows ? ` (${laid.inRows} without a place went in rows)` : ''}. Drag them to move the whole group, or Undo.`);
         setTimeout(() => setPaintNotice(null), 7000);
     }, [layoutTemplates, images, selectedImageIds, gridType, threeDObjects, overlays, pushToHistory]);
+
+    // Tiles > Recolor: colours and filters for the selected tiles.
+    const [showRecolor, setShowRecolor] = useState(false);
+    const getRecolorPalette = useCallback(async () => (getLoadedPalette() || activePalette || await loadDefaultPalette()) as any, [activePalette]);
+    const handleApplyRecolor = useCallback(async (settings: RecolorSettings, source: ColorStats | null, target: ColorStats | null, keepToPalette: boolean) => {
+        const ids = new Set(selectedImageIds);
+        const targets = images.filter(i => ids.has(i.id));
+        if (targets.length === 0) return;
+        setIsLoading(`Recoloring ${targets.length} tiles...`);
+        try {
+            const palette = keepToPalette ? await getRecolorPalette() : null;
+            const done = new Map<string, string>();
+            for (const img of targets) {
+                const out = await recolorSrc(img.src, settings, source, target, palette);
+                if (out) done.set(img.id, out);
+            }
+            pushToHistory(images, threeDObjects, overlays);
+            setImages(prev => prev.map(img => done.has(img.id) ? { ...img, src: done.get(img.id)!, originalSrc: done.get(img.id)! } : img));
+            setPaintNotice(`Recolored ${done.size} tile${done.size === 1 ? '' : 's'}. Undo puts the old colours back.`);
+            setTimeout(() => setPaintNotice(null), 5000);
+        } finally {
+            setIsLoading(null);
+        }
+    }, [images, selectedImageIds, threeDObjects, overlays, pushToHistory, getRecolorPalette]);
 
     const handleColorPack = async () => {
         if (selectedImageIds.size < 2) return;
@@ -2398,6 +2424,16 @@ const App: React.FC = () => {
                 }}
             />
 
+            <TileRecolorPanel
+                isOpen={showRecolor}
+                onClose={() => setShowRecolor(false)}
+                selected={images.filter(i => selectedImageIds.has(i.id) && !i.hidden)}
+                overlays={overlays}
+                cellW={(GRID_CONFIGS[gridType] || { width: 48 }).width}
+                cellH={(GRID_CONFIGS[gridType] || { height: 24 }).height}
+                getPalette={getRecolorPalette}
+                onApply={handleApplyRecolor}
+            />
             {paintNotice && (
                 <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-[9999] bg-emerald-900/95 border border-emerald-500/40 text-emerald-100 px-4 py-2 rounded-full shadow-2xl text-xs font-bold">
                     {paintNotice}
@@ -2550,7 +2586,7 @@ const App: React.FC = () => {
                     onGenerateTexture={handleGenerateTexture} onLoadTexture={handleAddTextureSource} onLoadOverlay={handleAddOverlaySource}
                     onAddSmartOverlayAtPosition={handleAddSmartOverlayAtPosition}
                     gridType={gridType} lastActiveGrid={lastActiveGrid} onUpdateImagePos={handleUpdateImagePosLocal}
-                    tilePresets={tilePresets} onApplyTilePreset={handleApplyTilePreset} onFlip={handleFlipImages} onPackIsometric={handlePackIsometric} onColorPack={handleColorPack} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} 
+                    tilePresets={tilePresets} onApplyTilePreset={handleApplyTilePreset} isRecolorOpen={showRecolor} onToggleRecolor={() => setShowRecolor(v => !v)} onFlip={handleFlipImages} onPackIsometric={handlePackIsometric} onColorPack={handleColorPack} width={CANVAS_WIDTH} height={CANVAS_HEIGHT} 
                     isEyedropperActive={eyedropperMode !== 'NONE'} 
                     setIsEyedropperActive={(v) => setEyedropperMode(v ? 'TRANSPARENCY' : 'NONE')}
                     isGlobalEyedropperActive={eyedropperMode === 'ORIGINAL_COLOR'}

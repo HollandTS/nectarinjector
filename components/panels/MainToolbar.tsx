@@ -5,13 +5,15 @@ import { LatsMenu } from './LatsMenu';
 
 const SHOW_LATS_MENU = false;
 import { LatOption } from '../../services/latsService';
-import { LucideBrush, LucideGrid, LucideLock, LucideUnlock, LucideArrowUpDown, LucideSparkles, LucideLayers, LucideImagePlus, LucideZap, LucideBox, LucideEye, LucideEyeOff, LucideMagnet, LucideLayoutGrid, LucidePalette, LucideMove, LucideSyringe, LucideAppWindow, LucideScanLine, LucidePuzzle } from 'lucide-react';
+import { LucideBrush, LucideGrid, LucideLock, LucideUnlock, LucideArrowUpDown, LucideSparkles, LucideLayers, LucideImagePlus, LucideZap, LucideBox, LucideEye, LucideEyeOff, LucideMagnet, LucideLayoutGrid, LucidePalette, LucideMove, LucideSyringe, LucideAppWindow, LucideScanLine, LucidePuzzle, LucidePaintBucket } from 'lucide-react';
 import { useUi, TOP_BAR_H, MODERN_LEFT } from '../../utils/uiLayout';
 
 export type ActiveControlType = '3d' | 'layers' | 'tiles';
 
 interface MainToolbarProps {
     tilePresets?: { id: string; label: string; matched: number; total: number }[];
+    isRecolorOpen?: boolean;
+    onToggleRecolor?: () => void;
     onApplyTilePreset?: (id: any) => void;
     onFlip: (axis: 'h' | 'v') => void;
     handleNudge: (dx: number, dy: number) => void;
@@ -58,7 +60,7 @@ interface MainToolbarProps {
 }
 
 export const MainToolbar: React.FC<MainToolbarProps> = ({
-    tilePresets = [], onApplyTilePreset, onFlip, handleNudge, onPackIsometric, onColorPack, setShowTextureInjection, showTextureInjection, onGenerateTexture, onLoadTexture, onLoadOverlay, isThreeDMode, setIsThreeDMode, showThreeDObjects, setShowThreeDObjects, isSnapEnabled, setIsSnapEnabled, onOpenStampTool, isStampToolOpen, previewMaskId, setPreviewMaskId, activeOverlayId, onOpenDepthToImage, selectedImageCount, showLayers, setShowLayers, showIsotilesWindow, setShowIsotilesWindow, showSceneOrganizer = false, setShowSceneOrganizer, showSeamlessMaker = false, setShowSeamlessMaker, activeControlType, setActiveControlType, isControlIsolated, setIsControlIsolated, onSelectLatOption, isLatLoading, isHandBrushOpen = false, onToggleHandBrush, showTheater = false, onToggleTheater
+    tilePresets = [], onApplyTilePreset, isRecolorOpen = false, onToggleRecolor, onFlip, handleNudge, onPackIsometric, onColorPack, setShowTextureInjection, showTextureInjection, onGenerateTexture, onLoadTexture, onLoadOverlay, isThreeDMode, setIsThreeDMode, showThreeDObjects, setShowThreeDObjects, isSnapEnabled, setIsSnapEnabled, onOpenStampTool, isStampToolOpen, previewMaskId, setPreviewMaskId, activeOverlayId, onOpenDepthToImage, selectedImageCount, showLayers, setShowLayers, showIsotilesWindow, setShowIsotilesWindow, showSceneOrganizer = false, setShowSceneOrganizer, showSeamlessMaker = false, setShowSeamlessMaker, activeControlType, setActiveControlType, isControlIsolated, setIsControlIsolated, onSelectLatOption, isLatLoading, isHandBrushOpen = false, onToggleHandBrush, showTheater = false, onToggleTheater
 }) => {
     const [isAiGenOpen, setIsAiGenOpen] = useState(false);
     const [texPrompt, setTexPrompt] = useState('mossy stone');
@@ -152,8 +154,9 @@ export const MainToolbar: React.FC<MainToolbarProps> = ({
                             <button key={d} onClick={() => handleNudge(dx, dy)} className="p-1 rounded hover:bg-white/10 text-slate-300"><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d={d} strokeWidth="3" /></svg></button>
                         ))}
                     </div>
+                    {onToggleRecolor && <Btn onClick={onToggleRecolor} title="Change the colours of the selected tiles: filters, palette preview and colours from a layer or other tiles" label="Recolor" icon={<LucidePalette className={ic} />} active={isRecolorOpen} tone="amber" />}
                     <Btn onClick={onPackIsometric} title="Pack the tiles together on the grid" label="Iso pack" icon={<LucideLayoutGrid className={ic} />} />
-                    <Btn onClick={onColorPack} title="Pack the tiles by colour" label="Colour pack" icon={<LucidePalette className={ic} />} />
+                    <Btn onClick={onColorPack} title="Pack the tiles by colour" label="Colour pack" icon={<LucidePaintBucket className={ic} />} />
                     {setShowSeamlessMaker && <Btn onClick={() => setShowSeamlessMaker(!showSeamlessMaker)} title="Make the selected isotiles seamless" label="Seamless" icon={<LucideSparkles className={ic} />} active={showSeamlessMaker} tone="emerald" />}
                     {onToggleHandBrush && <Btn onClick={onToggleHandBrush} title="Paint on tiles by hand" label="Hand brush" icon={<LucideBrush className={ic} />} active={isHandBrushOpen} tone="amber" />}
                     <Btn onClick={onOpenDepthToImage} title="Make an overlay from the selected tiles' depth (select tiles first)" label={`Depth to image${selectedImageCount > 0 ? ` (${selectedImageCount})` : ''}`} icon={<LucideScanLine className={ic} />} disabled={selectedImageCount === 0} />

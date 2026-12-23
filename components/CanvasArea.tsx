@@ -52,6 +52,8 @@ const CANVAS_TOP = 200;
 
 interface CanvasAreaProps {
     tilePresets?: { id: string; label: string; matched: number; total: number }[];
+    isRecolorOpen?: boolean;
+    onToggleRecolor?: () => void;
     onApplyTilePreset?: (id: any) => void;
     images: CanvasImage[];
     overlays: ProjectOverlay[];
@@ -1998,6 +2000,8 @@ const CanvasArea: React.FC<CanvasAreaProps> = (props) => {
             />
             <MainToolbar 
                 tilePresets={props.tilePresets}
+                isRecolorOpen={props.isRecolorOpen}
+                onToggleRecolor={props.onToggleRecolor}
                 onApplyTilePreset={props.onApplyTilePreset}
                 showTheater={props.showTheater}
                 onToggleTheater={props.onToggleTheater}
